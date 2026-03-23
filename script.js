@@ -1,434 +1,288 @@
-// ── CONFIG ──
-const API_KEY = "b9bd48a6"; // OMDB free key
-const BASE = `https://www.omdbapi.com/?apikey=${API_KEY}`;
+// API CONFIGURATION
+const API_KEY = "1292e190708e2bb3b0de99a8a66e1e8e";
+const API_BASE = "https://api.themoviedb.org/3";
+const IMG_BASE_URL = "https://image.tmdb.org/t/p/w500";
+const BACKDROP_BASE = "https://image.tmdb.org/t/p/original";
 
-// ── STATE ──
-let favorites = JSON.parse(localStorage.getItem("movia_favorites") || "{}");
-let currentMovie = null;
-let searchTimeout = null;
-let currentTab = "home";
+// Genre IDs from TMDB
+const GENRES = {
+  newest: null,
+  comedy: 35,
+  romance: 10749,
+  series: null,
+  action: 28,
+  sports: null,
+  liveshows: 10770,
+  school: 10751,
+  music: 10402,
+};
 
-// ── CURSOR ──
-const cur = document.getElementById("cursor");
-const ring = document.getElementById("cursorRing");
-document.addEventListener("mousemove", (e) => {
-  cur.style.left = e.clientX + "px";
-  cur.style.top = e.clientY + "px";
-  setTimeout(() => {
-    ring.style.left = e.clientX + "px";
-    ring.style.top = e.clientY + "px";
-  }, 80);
-});
+// LOAD HERO TRAILER BACKGROUND
+async function loadHeroTrailer() {
+  try {
+    const response = await fetch(
+      `${API_BASE}/movie/popular?api_key=${API_KEY}&language=en-US&page=1`,
+    );
+    const data = await response.json();
+    const movie = data.results[0];
 
-// ── CINEMA SEATS ──
-(function buildSeats() {
-  const container = document.getElementById("seatsVisual");
-  const rows = [
-    { count: 8, offset: 0 },
-    { count: 11, offset: 1 },
-    { count: 14, offset: 2 },
-    { count: 16, offset: 3 },
-    { count: 18, offset: 4 },
-    { count: 20, offset: 5 },
-  ];
-  rows.forEach((r, ri) => {
-    const row = document.createElement("div");
-    row.className = "seat-row";
-    for (let i = 0; i < r.count; i++) {
-      const seat = document.createElement("div");
-      seat.className = "seat" + (Math.random() > 0.7 ? " lit" : "");
-      row.appendChild(seat);
+    const videoResponse = await fetch(
+      `${API_BASE}/movie/${movie.id}/videos?api_key=${API_KEY}&language=en-US`,
+    );
+    const videoData = await videoResponse.json();
+
+    const trailer = videoData.results.find(
+      (video) => video.type === "Trailer" && video.site === "YouTube",
+    );
+
+    if (trailer) {
+      const videoElement = document.getElementById("hero-video");
+      if (!videoElement) return;
+      const videoContainer = videoElement.parentElement;
+
+      // FIX: Added proper allow attributes and allowfullscreen for autoplay to work
+      videoContainer.innerHTML = `
+        <iframe 
+          src="https://www.youtube.com/embed/${trailer.key}?autoplay=1&mute=1&loop=1&controls=0&showinfo=0&rel=0&modestbranding=1&playlist=${trailer.key}"
+          class="w-full h-full object-cover opacity-40"
+          frameborder="0"
+          allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+          allowfullscreen
+          style="pointer-events: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(1.5);"
+        ></iframe>
+        <div class="absolute inset-0 bg-gradient-to-b from-deepBlack/60 via-transparent to-deepBlack"></div>
+      `;
     }
-    container.appendChild(row);
-  });
-})();
-
-// ── SEARCH ──
-const searchInput = document.getElementById("searchInput");
-const suggestions = document.getElementById("suggestions");
-
-searchInput.addEventListener("keydown", (e) => {
-  if (e.key === "Enter") {
-    suggestions.classList.remove("show");
-    doSearch();
+  } catch (error) {
+    console.error("Trailer loading error:", error);
   }
-});
+}
 
-searchInput.addEventListener("input", () => {
-  clearTimeout(searchTimeout);
-  const q = searchInput.value.trim();
-  if (q.length < 2) {
-    suggestions.classList.remove("show");
+// FETCH MOVIES BY CATEGORY
+async function fetchMovies(genre, elementId) {
+  try {
+    let url;
+
+    if (genre === "newest") {
+      url = `${API_BASE}/movie/now_playing?api_key=${API_KEY}&language=en-US&page=1`;
+    } else if (genre === "series") {
+      url = `${API_BASE}/tv/popular?api_key=${API_KEY}&language=en-US&page=1`;
+    } else if (genre === "sports") {
+      // FIX: Use keywords AND a broader discover call for sports content
+      url = `${API_BASE}/discover/movie?api_key=${API_KEY}&with_keywords=9715&language=en-US&sort_by=popularity.desc`;
+    } else if (genre === "liveshows") {
+      // FIX: TV Movie genre for live shows
+      url = `${API_BASE}/discover/tv?api_key=${API_KEY}&with_genres=${GENRES.liveshows}&language=en-US&sort_by=popularity.desc`;
+    } else if (GENRES[genre] !== null && GENRES[genre] !== undefined) {
+      // FIX: Explicit null/undefined check instead of falsy check (avoids breaking if genre ID were ever 0)
+      url = `${API_BASE}/discover/movie?api_key=${API_KEY}&with_genres=${GENRES[genre]}&language=en-US&sort_by=popularity.desc`;
+    } else {
+      console.warn(`No URL mapping found for genre: "${genre}"`);
+      return;
+    }
+
+    const response = await fetch(url);
+
+    if (!response.ok) {
+      throw new Error(`HTTP error: ${response.status} for genre "${genre}"`);
+    }
+
+    const data = await response.json();
+
+    if (!data.results || data.results.length === 0) {
+      console.warn(`No results returned for genre: "${genre}"`);
+      return;
+    }
+
+    const isSeries = genre === "series" || genre === "liveshows";
+    displayMovies(data.results, elementId, isSeries);
+  } catch (error) {
+    console.error(`Error fetching movies for genre "${genre}":`, error);
+  }
+}
+
+// DISPLAY MOVIES IN GRID
+function displayMovies(movies, elementId, isSeries = false) {
+  const container = document.getElementById(elementId);
+  if (!container) {
+    console.warn(`Container element #${elementId} not found in DOM.`);
     return;
   }
-  searchTimeout = setTimeout(() => fetchSuggestions(q), 300);
-});
 
-document.addEventListener("click", (e) => {
-  if (!e.target.closest(".search-wrap")) suggestions.classList.remove("show");
-});
+  container.innerHTML = "";
 
-async function fetchSuggestions(q) {
-  try {
-    const res = await fetch(`${BASE}&s=${encodeURIComponent(q)}&type=movie`);
-    const data = await res.json();
-    if (data.Search) {
-      renderSuggestions(data.Search.slice(0, 5));
-    } else {
-      suggestions.classList.remove("show");
-    }
-  } catch {}
-}
+  movies.slice(0, 10).forEach((movie) => {
+    const title = isSeries ? movie.name : movie.title;
+    const posterPath = movie.poster_path;
+    const rating = movie.vote_average ? movie.vote_average.toFixed(1) : "N/A";
+    const overview = movie.overview || "No description available.";
+    const movieId = movie.id;
 
-function renderSuggestions(items) {
-  suggestions.innerHTML = items
-    .map(
-      (m) => `
-    <div class="sug-item" onclick="openMovieById('${m.imdbID}')">
-      ${
-        m.Poster && m.Poster !== "N/A"
-          ? `<img class="sug-poster" src="${m.Poster}" alt="" loading="lazy">`
-          : `<div class="sug-poster" style="display:flex;align-items:center;justify-content:center;font-size:1.2rem;">🎬</div>`
-      }
-      <div class="sug-info">
-        <div class="sug-title">${m.Title}</div>
-        <div class="sug-year">${m.Year}</div>
-      </div>
-    </div>
-  `,
-    )
-    .join("");
-  suggestions.classList.add("show");
-}
+    if (!posterPath) return;
 
-async function doSearch() {
-  const q = searchInput.value.trim();
-  if (!q) return;
-  suggestions.classList.remove("show");
+    const card = document.createElement("div");
+    card.className =
+      "movie-card group relative cursor-pointer rounded-xl overflow-hidden";
 
-  // scroll to results
-  document.getElementById("hero").scrollIntoView({ behavior: "smooth" });
-  setTimeout(() => {
-    document
-      .getElementById("homeSection")
-      .scrollIntoView({ behavior: "smooth" });
-  }, 300);
+    card.innerHTML = `
+      <!-- Default Poster (shows when not hovering) -->
+      <img 
+        src="${IMG_BASE_URL}${posterPath}" 
+        alt="${title}" 
+        class="poster-img w-full h-full object-cover transition-all duration-300 group-hover:opacity-0"
+      >
 
-  showLoader(true);
-  document.getElementById("featuredArea").style.display = "none";
-  document.getElementById("resultsArea").style.display = "none";
+      <!-- Hover Content Container -->
+      <div class="hover-content absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col">
+        
+        <!-- TOP HALF: Trailer Video -->
+        <div class="trailer-section h-1/2 relative bg-black">
+          <div class="trailer-preview w-full h-full" id="trailer-${movieId}">
+            <div class="flex items-center justify-center h-full text-gray-500">
+              <svg class="w-12 h-12 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+              </svg>
+            </div>
+          </div>
+        </div>
 
-  if (currentTab !== "home") switchTab("home");
+        <!-- BOTTOM HALF: Movie Details -->
+        <div class="details-section h-1/2 bg-gradient-to-b from-darkNavy to-deepBlack p-4 flex flex-col justify-between">
+          <div>
+            <h4 class="font-bold text-base mb-2 line-clamp-1">${title}</h4>
 
-  try {
-    const res = await fetch(`${BASE}&s=${encodeURIComponent(q)}&type=movie`);
-    const data = await res.json();
-    showLoader(false);
-    document.getElementById("resultsArea").style.display = "block";
-    document.getElementById("resultsQuery").innerHTML =
-      `Showing results for <strong>"${q}"</strong>`;
+            <!-- Rating -->
+            <div class="flex items-center gap-2 mb-2">
+              <svg class="w-4 h-4 text-cinegold" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+              </svg>
+              <span class="text-goldLight font-semibold text-sm">${rating}</span>
+            </div>
 
-    if (data.Search) {
-      renderGrid(data.Search, "resultsGrid");
-    } else {
-      document.getElementById("resultsGrid").innerHTML = `
-        <div class="empty-state" style="grid-column:1/-1">
-          <div class="empty-icon">🎭</div>
-          <div class="empty-title">No films found</div>
-          <div class="empty-sub">Try a different title or check the spelling</div>
-        </div>`;
-    }
-  } catch {
-    showLoader(false);
-    document.getElementById("resultsGrid").innerHTML =
-      `<div class="empty-state" style="grid-column:1/-1"><div class="empty-title">Something went wrong</div></div>`;
-  }
-}
+            <!-- Overview -->
+            <p class="text-xs text-gray-300 line-clamp-3 mb-3">${overview}</p>
+          </div>
 
-// ── GRID RENDER ──
-function renderGrid(movies, gridId) {
-  const grid = document.getElementById(gridId);
-  grid.innerHTML = movies
-    .map((m, i) => {
-      const isFav = !!favorites[m.imdbID];
-      const poster = m.Poster && m.Poster !== "N/A" ? m.Poster : null;
-      return `
-    <div class="movie-card card-anim" style="animation-delay:${i * 0.05}s" onclick="openMovieById('${m.imdbID}')">
-      ${
-        poster
-          ? `<img src="${poster}" alt="${m.Title}" loading="lazy">`
-          : `<div class="no-poster">🎬<span>No Poster</span></div>`
-      }
-      <div class="card-overlay">
-        <div class="card-title">${m.Title}</div>
-        <div class="card-meta">
-          <div class="card-year">${m.Year}</div>
-          <div class="card-type">${m.Type || "Movie"}</div>
+          <!-- Login Button -->
+          <button class="w-full bg-gradient-to-r from-cinegold to-goldDark text-white py-2 rounded-lg text-sm font-semibold hover:shadow-lg hover:shadow-cinegold/50 transition-all duration-300">
+            🔒 Login to Watch
+          </button>
         </div>
       </div>
-      <div class="card-actions">
-        <button class="card-btn btn-fav ${isFav ? "active" : ""}" id="fav-${m.imdbID}"
-          onclick="event.stopPropagation(); quickToggleFav('${m.imdbID}', '${escQ(m.Title)}', '${escQ(m.Year)}', '${escQ(poster || "")}')">
-          ${isFav ? "♥" : "♡"}
-        </button>
-        <button class="card-btn btn-view" onclick="event.stopPropagation(); openMovieById('${m.imdbID}')">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-        </button>
-      </div>
-    </div>`;
-    })
-    .join("");
-}
+    `;
 
-function escQ(s) {
-  return (s || "").replace(/'/g, "\\'").replace(/"/g, "&quot;");
-}
+    // FIX: Pass isSeries correctly to loadTrailer
+    card.addEventListener("mouseenter", () => loadTrailer(movieId, isSeries));
+    card.addEventListener("mouseleave", () => stopTrailer(movieId));
 
-// ── FEATURED ──
-const FEATURED = [
-  "Inception",
-  "Interstellar",
-  "The Dark Knight",
-  "Parasite",
-  "La La Land",
-  "Pulp Fiction",
-  "The Godfather",
-  "Fight Club",
-];
-async function loadFeatured() {
-  const results = await Promise.all(
-    FEATURED.slice(0, 8).map((t) =>
-      fetch(`${BASE}&t=${encodeURIComponent(t)}`)
-        .then((r) => r.json())
-        .catch(() => null),
-    ),
-  );
-  const valid = results
-    .filter((m) => m && m.Response === "True")
-    .map((m) => ({
-      imdbID: m.imdbID,
-      Title: m.Title,
-      Year: m.Year,
-      Poster: m.Poster,
-      Type: m.Type,
-    }));
-  renderGrid(valid, "featuredGrid");
-}
-loadFeatured();
-
-// ── MOVIE DETAIL MODAL ──
-async function openMovieById(id) {
-  suggestions.classList.remove("show");
-  try {
-    const res = await fetch(`${BASE}&i=${id}&plot=full`);
-    const m = await res.json();
-    if (m.Response !== "True") return;
-    currentMovie = m;
-    openModal(m);
-  } catch {}
-}
-
-function openModal(m) {
-  const poster =
-    m.Poster && m.Poster !== "N/A"
-      ? m.Poster
-      : "https://via.placeholder.com/300x450/111/D4AF37?text=No+Poster";
-  const isFav = !!favorites[m.imdbID];
-
-  document.getElementById("modalBackdrop").src = poster;
-  document.getElementById("modalPoster").src = poster;
-  document.getElementById("modalTitle").textContent = m.Title;
-  document.getElementById("modalGenre").textContent = m.Genre || "";
-  document.getElementById("modalRatingVal").textContent =
-    m.imdbRating && m.imdbRating !== "N/A" ? m.imdbRating + "/10" : "N/A";
-  document.getElementById("modalPlot").textContent =
-    m.Plot && m.Plot !== "N/A" ? m.Plot : "No synopsis available.";
-
-  // Tags
-  const tagData = [m.Genre, m.Rated, m.Language].filter(
-    (t) => t && t !== "N/A",
-  );
-  document.getElementById("modalTags").innerHTML = tagData
-    .flatMap((t) => t.split(",").map((x) => x.trim()))
-    .map((t) => `<div class="modal-tag">${t}</div>`)
-    .join("");
-
-  // Stats
-  const stats = [
-    ["Director", m.Director],
-    ["Cast", m.Actors],
-    ["Released", m.Year],
-    ["Runtime", m.Runtime],
-    ["Awards", m.Awards],
-    ["Box Office", m.BoxOffice],
-  ].filter(([_, v]) => v && v !== "N/A");
-  document.getElementById("modalGrid").innerHTML = stats
-    .map(
-      ([l, v]) => `
-    <div class="modal-stat"><label>${l}</label><value>${v}</value></div>
-  `,
-    )
-    .join("");
-
-  // Fav button
-  const favBtn = document.getElementById("modalFavBtn");
-  favBtn.textContent = isFav
-    ? "♥ Remove from Favourites"
-    : "♥ Add to Favourites";
-  favBtn.style.background = isFav ? "rgba(212,175,55,0.2)" : "";
-  favBtn.style.color = isFav ? "var(--gold)" : "";
-  favBtn.style.border = isFav ? "1px solid var(--gold)" : "";
-
-  document.getElementById("modal").classList.add("open");
-  document.body.style.overflow = "hidden";
-}
-
-function closeModal(e) {
-  if (
-    e.target === document.getElementById("modal") &&
-    !document.getElementById("modalInner").contains(e.target)
-  )
-    closeModalBtn();
-}
-function closeModalBtn() {
-  document.getElementById("modal").classList.remove("open");
-  document.body.style.overflow = "";
-}
-
-// ── FAVOURITES ──
-function quickToggleFav(id, title, year, poster) {
-  const btn = document.getElementById(`fav-${id}`);
-  if (favorites[id]) {
-    delete favorites[id];
-    if (btn) {
-      btn.classList.remove("active");
-      btn.textContent = "♡";
-    }
-    showToast("Removed from favourites");
-  } else {
-    favorites[id] = {
-      imdbID: id,
-      Title: title,
-      Year: year,
-      Poster: poster,
-    };
-    if (btn) {
-      btn.classList.add("active");
-      btn.textContent = "♥";
-    }
-    showToast("Added to favourites");
-  }
-  saveFavs();
-  updateFavBadge();
-}
-
-function toggleFavFromModal() {
-  if (!currentMovie) return;
-  const m = currentMovie;
-  const isFav = !!favorites[m.imdbID];
-  if (isFav) {
-    delete favorites[m.imdbID];
-    showToast("Removed from favourites");
-  } else {
-    favorites[m.imdbID] = {
-      imdbID: m.imdbID,
-      Title: m.Title,
-      Year: m.Year,
-      Poster: m.Poster && m.Poster !== "N/A" ? m.Poster : "",
-    };
-    showToast("Added to favourites ♥");
-  }
-  saveFavs();
-  updateFavBadge();
-
-  const favBtn = document.getElementById("modalFavBtn");
-  const nowFav = !!favorites[m.imdbID];
-  favBtn.textContent = nowFav
-    ? "♥ Remove from Favourites"
-    : "♥ Add to Favourites";
-  favBtn.style.background = nowFav ? "rgba(212,175,55,0.2)" : "";
-  favBtn.style.color = nowFav ? "var(--gold)" : "";
-  favBtn.style.border = nowFav ? "1px solid var(--gold)" : "";
-
-  const cardBtn = document.getElementById(`fav-${m.imdbID}`);
-  if (cardBtn) {
-    cardBtn.classList.toggle("active", nowFav);
-    cardBtn.textContent = nowFav ? "♥" : "♡";
-  }
-
-  if (currentTab === "favs") renderFavs();
-}
-
-function saveFavs() {
-  localStorage.setItem("movia_favorites", JSON.stringify(favorites));
-}
-
-function renderFavs() {
-  const list = Object.values(favorites);
-  document.getElementById("favCount").textContent = list.length;
-  const grid = document.getElementById("favGrid");
-  if (!list.length) {
-    grid.innerHTML = `
-      <div class="empty-state" style="grid-column:1/-1">
-        <div class="empty-icon">🎬</div>
-        <div class="empty-title">No films saved yet</div>
-        <div class="empty-sub">Discover movies and add them to your collection</div>
-      </div>`;
-    return;
-  }
-  renderGrid(list, "favGrid");
-}
-
-function updateFavBadge() {
-  const count = Object.keys(favorites).length;
-  const badges = document.querySelectorAll(".fav-badge");
-  badges.forEach((b) => {
-    b.textContent = count;
-    b.classList.toggle("show", count > 0);
+    container.appendChild(card);
   });
 }
-updateFavBadge();
 
-// ── TABS ──
-function switchTab(tab) {
-  currentTab = tab;
-  const home = document.getElementById("homeSection");
-  const favs = document.getElementById("favSection");
-  const navD = document.getElementById("navDiscover");
-  const navF = document.getElementById("navFavs");
-  const mobD = document.getElementById("mobileDiscover");
-  const mobF = document.getElementById("mobileFavs");
+// LOAD TRAILER ON HOVER
+async function loadTrailer(movieId, isSeries = false) {
+  const trailerContainer = document.getElementById(`trailer-${movieId}`);
+  if (!trailerContainer) return;
 
-  if (tab === "home") {
-    home.classList.remove("hidden");
-    favs.classList.remove("active");
-    navD.classList.add("active");
-    navF.classList.remove("active");
-    mobD.classList.add("active");
-    mobF.classList.remove("active");
-  } else {
-    home.classList.add("hidden");
-    favs.classList.add("active");
-    navD.classList.remove("active");
-    navF.classList.add("active");
-    mobD.classList.remove("active");
-    mobF.classList.add("active");
-    renderFavs();
+  // If already loaded, just make it visible
+  if (trailerContainer.dataset.loaded === "true") {
+    trailerContainer.style.opacity = "1";
+    trailerContainer.style.zIndex = "5";
+    return;
+  }
+
+  try {
+    const type = isSeries ? "tv" : "movie";
+    const response = await fetch(
+      `${API_BASE}/${type}/${movieId}/videos?api_key=${API_KEY}&language=en-US`,
+    );
+
+    if (!response.ok) throw new Error(`HTTP error: ${response.status}`);
+
+    const data = await response.json();
+
+    // FIX: Fallback to "Teaser" if no Trailer is found
+    const trailer =
+      data.results.find((v) => v.type === "Trailer" && v.site === "YouTube") ||
+      data.results.find((v) => v.type === "Teaser" && v.site === "YouTube");
+
+    if (trailer) {
+      // FIX: Added proper allow + allowfullscreen so autoplay actually fires
+      trailerContainer.innerHTML = `
+        <iframe 
+          src="https://www.youtube.com/embed/${trailer.key}?autoplay=1&mute=1&controls=0&modestbranding=1&loop=1&rel=0&playlist=${trailer.key}"
+          class="w-full h-full"
+          style="border: none; display: block;"
+          allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+          allowfullscreen
+        ></iframe>
+      `;
+      trailerContainer.dataset.loaded = "true";
+      trailerContainer.style.opacity = "1";
+      trailerContainer.style.zIndex = "5";
+    } else {
+      // No trailer found — show a fallback thumbnail
+      trailerContainer.innerHTML = `
+        <div class="flex items-center justify-center h-full text-gray-600 text-xs">No trailer available</div>
+      `;
+    }
+  } catch (error) {
+    console.error(`Error loading trailer for ${movieId}:`, error);
   }
 }
 
-// ── LOADER ──
-function showLoader(show) {
-  const el = document.getElementById("loader");
-  el.classList.toggle("show", show);
+// STOP TRAILER ON MOUSE LEAVE
+function stopTrailer(movieId) {
+  const trailerContainer = document.getElementById(`trailer-${movieId}`);
+  if (!trailerContainer) return;
+
+  trailerContainer.style.opacity = "0";
+  trailerContainer.style.zIndex = "0";
+
+  // Remove iframe after fade to stop playback and reset state
+  setTimeout(() => {
+    if (trailerContainer.style.opacity === "0") {
+      trailerContainer.innerHTML = `
+        <div class="flex items-center justify-center h-full text-gray-500">
+          <svg class="w-12 h-12 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+        </div>
+      `;
+      // FIX: Reset loaded state so trailer re-fetches cleanly on next hover
+      trailerContainer.dataset.loaded = "false";
+    }
+  }, 300);
 }
 
-// ── TOAST ──
-let toastTimeout;
-function showToast(msg) {
-  const t = document.getElementById("toast");
-  document.getElementById("toastMsg").textContent = msg;
-  t.classList.add("show");
-  clearTimeout(toastTimeout);
-  toastTimeout = setTimeout(() => t.classList.remove("show"), 2800);
-}
+// SMOOTH SCROLL FOR NAV LINKS
+document.querySelectorAll(".nav-link").forEach((link) => {
+  link.addEventListener("click", (e) => {
+    e.preventDefault();
+    const targetId = link.getAttribute("href");
+    const targetSection = document.querySelector(targetId);
+
+    if (targetSection) {
+      targetSection.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }
+  });
+});
+
+// INITIALIZE ON PAGE LOAD
+document.addEventListener("DOMContentLoaded", () => {
+  loadHeroTrailer();
+  fetchMovies("newest", "newest-movies");
+  fetchMovies("action", "action-movies");
+  fetchMovies("comedy", "comedy-movies");
+  fetchMovies("romance", "romance-movies"); // FIX: Was silently failing due to falsy check bug
+  fetchMovies("series", "series-movies");
+  fetchMovies("sports", "sports-movies");
+  fetchMovies("liveshows", "liveshows-movies");
+  fetchMovies("school", "school-movies");
+  fetchMovies("music", "music-movies");
+});

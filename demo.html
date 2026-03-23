@@ -3,81 +3,1068 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Movia - Your Ultimate Entertainment Hub</title>
+    <title>MOVIA — Find Your Film</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link
-      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap"
       rel="stylesheet"
     />
-    <script>
-      tailwind.config = {
-        theme: {
-          extend: {
-            colors: {
-              cinegold: "#F59E0B",
-              goldLight: "#FCD34D",
-              goldDark: "#B45309",
-              deepBlack: "#0A0F1E",
-              darkNavy: "#111827",
-            },
-            fontFamily: {
-              display: ["Bebas Neue", "sans-serif"],
-              body: ["DM Sans", "sans-serif"],
-            },
-          },
-        },
-      };
-    </script>
     <style>
-      *,
-      *::before,
-      *::after {
+      :root {
+        --gold: #d4af37;
+        --gold-light: #f0d060;
+        --gold-dark: #a88a20;
+        --black: #080808;
+        --black-2: #111111;
+        --black-3: #1a1a1a;
+        --white: #f5f0e8;
+        --white-dim: #c8c0b0;
+      }
+
+      * {
         box-sizing: border-box;
+        margin: 0;
+        padding: 0;
       }
-      html {
-        scroll-behavior: smooth;
-      }
+
       body {
         font-family: "DM Sans", sans-serif;
-        background: #0a0f1e;
-        color: white;
+        background: var(--black);
+        color: var(--white);
         overflow-x: hidden;
+        cursor: none;
       }
 
-      body::before {
-        content: "";
+      /* Custom cursor */
+      .cursor {
+        width: 12px;
+        height: 12px;
+        background: var(--gold);
+        border-radius: 50%;
         position: fixed;
-        inset: 0;
         pointer-events: none;
         z-index: 9999;
-        opacity: 0.3;
-        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+        transform: translate(-50%, -50%);
+        transition:
+          transform 0.1s ease,
+          width 0.2s,
+          height 0.2s,
+          background 0.2s;
+        mix-blend-mode: difference;
+      }
+      .cursor-ring {
+        width: 36px;
+        height: 36px;
+        border: 1px solid var(--gold);
+        border-radius: 50%;
+        position: fixed;
+        pointer-events: none;
+        z-index: 9998;
+        transform: translate(-50%, -50%);
+        transition: all 0.15s ease;
+        opacity: 0.5;
       }
 
-      .gradient-text {
-        background: linear-gradient(135deg, #f59e0b, #fcd34d);
+      /* Scrollbar */
+      ::-webkit-scrollbar {
+        width: 4px;
+      }
+      ::-webkit-scrollbar-track {
+        background: var(--black);
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--gold-dark);
+        border-radius: 2px;
+      }
+
+      /* ── NAVBAR ── */
+      nav {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 100;
+        padding: 1.2rem 2rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: linear-gradient(
+          180deg,
+          rgba(8, 8, 8, 0.97) 0%,
+          transparent 100%
+        );
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid rgba(212, 175, 55, 0.12);
+      }
+      .logo {
+        font-family: "Bebas Neue", cursive;
+        font-size: clamp(1.8rem, 4vw, 2.4rem);
+        letter-spacing: 0.15em;
+        background: linear-gradient(
+          135deg,
+          var(--gold-light),
+          var(--gold),
+          var(--gold-dark)
+        );
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
         background-clip: text;
       }
-
-      .nav-link {
+      .logo span {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: 0.55em;
+        letter-spacing: 0.4em;
+        display: block;
+        color: var(--white-dim);
+        -webkit-text-fill-color: var(--white-dim);
+        margin-top: -4px;
+      }
+      .nav-tabs {
+        display: flex;
+        gap: 0.25rem;
+        background: rgba(255, 255, 255, 0.04);
+        padding: 0.3rem;
+        border-radius: 100px;
+        border: 1px solid rgba(212, 175, 55, 0.15);
+      }
+      .nav-tab {
+        padding: 0.45rem 1.2rem;
+        border-radius: 100px;
+        font-size: 0.78rem;
+        font-weight: 500;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: all 0.25s ease;
+        color: var(--white-dim);
         position: relative;
       }
-      .nav-link::after {
+      .nav-tab.active {
+        background: var(--gold);
+        color: var(--black);
+        font-weight: 600;
+      }
+      .nav-tab:not(.active):hover {
+        color: var(--gold);
+      }
+      .fav-badge {
+        position: absolute;
+        top: -4px;
+        right: -4px;
+        width: 16px;
+        height: 16px;
+        background: var(--gold);
+        color: var(--black);
+        border-radius: 50%;
+        font-size: 0.6rem;
+        font-weight: 700;
+        display: none;
+        align-items: center;
+        justify-content: center;
+      }
+      .fav-badge.show {
+        display: flex;
+      }
+
+      /* ── HERO ── */
+      #hero {
+        min-height: 100vh;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 7rem 1.5rem 4rem;
+        overflow: hidden;
+      }
+
+      /* Cinema seat SVG background */
+      .seat-bg {
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(
+            ellipse 80% 60% at 50% 100%,
+            rgba(212, 175, 55, 0.07) 0%,
+            transparent 70%
+          ),
+          var(--black);
+        z-index: 0;
+      }
+      .seat-grid {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        opacity: 0.18;
+        background-image:
+          repeating-linear-gradient(
+            0deg,
+            transparent,
+            transparent 58px,
+            rgba(212, 175, 55, 0.3) 58px,
+            rgba(212, 175, 55, 0.3) 59px
+          ),
+          repeating-linear-gradient(
+            90deg,
+            transparent,
+            transparent 58px,
+            rgba(212, 175, 55, 0.3) 58px,
+            rgba(212, 175, 55, 0.3) 59px
+          );
+        mask-image: radial-gradient(
+          ellipse 90% 80% at 50% 110%,
+          black 30%,
+          transparent 70%
+        );
+      }
+
+      /* Actual cinema seats drawn with divs */
+      .seats-visual {
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 100%;
+        max-width: 900px;
+        z-index: 1;
+        opacity: 0.25;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        padding-bottom: 0;
+      }
+      .seat-row {
+        display: flex;
+        gap: 6px;
+        justify-content: center;
+      }
+      .seat {
+        width: clamp(22px, 3.5vw, 36px);
+        height: clamp(18px, 2.8vw, 30px);
+        border-radius: 4px 4px 0 0;
+        background: linear-gradient(180deg, #2a2000 0%, #1a1400 100%);
+        border: 1px solid rgba(212, 175, 55, 0.4);
+        position: relative;
+        flex-shrink: 0;
+      }
+      .seat::after {
         content: "";
         position: absolute;
         bottom: -4px;
-        left: 0;
-        width: 0;
-        height: 2px;
-        background: linear-gradient(90deg, #f59e0b, #fcd34d);
-        transition: width 0.3s ease;
+        left: 2px;
+        right: 2px;
+        height: 5px;
+        background: #1a1400;
+        border-radius: 0 0 3px 3px;
+        border: 1px solid rgba(212, 175, 55, 0.3);
+        border-top: none;
       }
-      .nav-link:hover::after {
-        width: 100%;
+      .seat.lit {
+        background: linear-gradient(180deg, #3a2a00 0%, #2a1a00 100%);
       }
 
+      /* Screen glow */
+      .screen-glow {
+        position: absolute;
+        top: 15%;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 70%;
+        height: 2px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(212, 175, 55, 0.6),
+          rgba(255, 255, 255, 0.5),
+          rgba(212, 175, 55, 0.6),
+          transparent
+        );
+        z-index: 2;
+        box-shadow:
+          0 0 40px 10px rgba(212, 175, 55, 0.15),
+          0 0 80px 20px rgba(255, 255, 255, 0.05);
+      }
+      .screen-label {
+        position: absolute;
+        top: 16%;
+        left: 50%;
+        transform: translateX(-50%);
+        font-family: "DM Sans";
+        font-size: 0.6rem;
+        letter-spacing: 0.5em;
+        color: rgba(212, 175, 55, 0.4);
+        text-transform: uppercase;
+        white-space: nowrap;
+        z-index: 2;
+      }
+
+      /* Film grain overlay */
+      .grain {
+        position: fixed;
+        inset: 0;
+        z-index: 200;
+        pointer-events: none;
+        opacity: 0.025;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+        background-size: 150px;
+      }
+
+      /* Hero text */
+      .hero-eyebrow {
+        font-family: "DM Sans";
+        font-size: 0.72rem;
+        letter-spacing: 0.45em;
+        text-transform: uppercase;
+        color: var(--gold);
+        opacity: 0;
+        animation: fadeUp 0.7s 0.2s forwards;
+        position: relative;
+        z-index: 5;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+      }
+      .hero-eyebrow::before,
+      .hero-eyebrow::after {
+        content: "";
+        width: 2rem;
+        height: 1px;
+        background: var(--gold);
+        opacity: 0.6;
+      }
+      .hero-title {
+        font-family: "Bebas Neue", cursive;
+        font-size: clamp(4rem, 14vw, 10rem);
+        line-height: 0.9;
+        letter-spacing: 0.04em;
+        text-align: center;
+        position: relative;
+        z-index: 5;
+        opacity: 0;
+        animation: fadeUp 0.8s 0.4s forwards;
+      }
+      .hero-title .gold {
+        color: var(--gold);
+      }
+      .hero-title .stroke {
+        -webkit-text-stroke: 1px var(--gold);
+        color: transparent;
+      }
+      .hero-subtitle {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: clamp(1rem, 2.5vw, 1.35rem);
+        color: var(--white-dim);
+        text-align: center;
+        letter-spacing: 0.05em;
+        max-width: 480px;
+        position: relative;
+        z-index: 5;
+        opacity: 0;
+        animation: fadeUp 0.8s 0.6s forwards;
+      }
+
+      /* Search box */
+      .search-wrap {
+        position: relative;
+        z-index: 5;
+        width: 100%;
+        max-width: 620px;
+        opacity: 0;
+        animation: fadeUp 0.8s 0.8s forwards;
+      }
+      .search-outer {
+        position: relative;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(212, 175, 55, 0.3);
+        border-radius: 100px;
+        display: flex;
+        align-items: center;
+        padding: 0.5rem 0.5rem 0.5rem 1.8rem;
+        transition:
+          border-color 0.3s,
+          box-shadow 0.3s;
+        backdrop-filter: blur(12px);
+      }
+      .search-outer:focus-within {
+        border-color: var(--gold);
+        box-shadow:
+          0 0 0 4px rgba(212, 175, 55, 0.08),
+          0 8px 40px rgba(212, 175, 55, 0.15);
+      }
+      .search-icon {
+        color: var(--gold);
+        opacity: 0.7;
+        flex-shrink: 0;
+        width: 18px;
+        height: 18px;
+      }
+      #searchInput {
+        flex: 1;
+        background: none;
+        border: none;
+        outline: none;
+        font-family: "DM Sans";
+        font-size: 1rem;
+        color: var(--white);
+        padding: 0.6rem 1rem;
+        letter-spacing: 0.02em;
+      }
+      #searchInput::placeholder {
+        color: rgba(245, 240, 232, 0.3);
+      }
+      .search-btn {
+        background: linear-gradient(135deg, var(--gold-light), var(--gold));
+        color: var(--black);
+        border: none;
+        border-radius: 100px;
+        padding: 0.75rem 1.8rem;
+        font-family: "DM Sans";
+        font-size: 0.85rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: all 0.25s;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+      .search-btn:hover {
+        transform: scale(1.03);
+        box-shadow: 0 4px 24px rgba(212, 175, 55, 0.35);
+      }
+      .search-btn:active {
+        transform: scale(0.97);
+      }
+
+      /* Suggestions */
+      #suggestions {
+        position: absolute;
+        top: calc(100% + 8px);
+        left: 0;
+        right: 0;
+        background: rgba(15, 12, 6, 0.97);
+        border: 1px solid rgba(212, 175, 55, 0.25);
+        border-radius: 16px;
+        overflow: hidden;
+        max-height: 300px;
+        overflow-y: auto;
+        display: none;
+        z-index: 200;
+        backdrop-filter: blur(20px);
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+      }
+      #suggestions.show {
+        display: block;
+      }
+      .sug-item {
+        padding: 0.85rem 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        cursor: pointer;
+        transition: background 0.2s;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      }
+      .sug-item:hover {
+        background: rgba(212, 175, 55, 0.08);
+      }
+      .sug-poster {
+        width: 36px;
+        height: 50px;
+        object-fit: cover;
+        border-radius: 4px;
+        flex-shrink: 0;
+        background: var(--black-3);
+      }
+      .sug-info {
+        flex: 1;
+        min-width: 0;
+      }
+      .sug-title {
+        font-size: 0.9rem;
+        font-weight: 500;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        color: var(--white);
+      }
+      .sug-year {
+        font-size: 0.75rem;
+        color: var(--gold);
+      }
+
+      /* Scroll hint */
+      .scroll-hint {
+        position: absolute;
+        bottom: 2.5rem;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 5;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
+        opacity: 0;
+        animation: fadeIn 1s 2s forwards;
+        color: var(--white-dim);
+        font-size: 0.68rem;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+      }
+      .scroll-line {
+        width: 1px;
+        height: 40px;
+        background: linear-gradient(180deg, var(--gold), transparent);
+        animation: scrollPulse 2s infinite;
+      }
+
+      /* ── SECTIONS ── */
+      section {
+        padding: 5rem 1.5rem;
+        max-width: 1400px;
+        margin: 0 auto;
+      }
+      .section-title {
+        font-family: "Bebas Neue";
+        font-size: clamp(2rem, 5vw, 3rem);
+        letter-spacing: 0.08em;
+        color: var(--white);
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+      }
+      .section-title::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: linear-gradient(
+          90deg,
+          rgba(212, 175, 55, 0.4),
+          transparent
+        );
+      }
+      .section-title .accent {
+        color: var(--gold);
+      }
+
+      /* ── LOADER ── */
+      #loader {
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 4rem;
+        gap: 1.5rem;
+      }
+      #loader.show {
+        display: flex;
+      }
+      .film-loader {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        border: 2px solid rgba(212, 175, 55, 0.15);
+        border-top-color: var(--gold);
+        animation: spin 0.8s linear infinite;
+      }
+      .loader-text {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: 1.1rem;
+        color: var(--white-dim);
+        letter-spacing: 0.05em;
+        animation: pulse 1.5s ease-in-out infinite;
+      }
+
+      /* ── MOVIE GRID ── */
+      .movies-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(160px, 100%), 1fr));
+        gap: 1.25rem;
+      }
+      @media (min-width: 480px) {
+        .movies-grid {
+          grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        }
+      }
+      @media (min-width: 768px) {
+        .movies-grid {
+          grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+          gap: 1.5rem;
+        }
+      }
+      @media (min-width: 1024px) {
+        .movies-grid {
+          grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        }
+      }
+
+      .movie-card {
+        position: relative;
+        border-radius: 12px;
+        overflow: hidden;
+        aspect-ratio: 2/3;
+        cursor: pointer;
+        group: true;
+        transform: translateY(0);
+        transition:
+          transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+          box-shadow 0.35s ease;
+        background: var(--black-3);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+      }
+      .movie-card:hover {
+        transform: translateY(-8px) scale(1.02);
+        box-shadow:
+          0 24px 60px rgba(0, 0, 0, 0.7),
+          0 0 0 1px rgba(212, 175, 55, 0.3);
+        z-index: 2;
+      }
+      .movie-card img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition:
+          transform 0.5s ease,
+          filter 0.35s ease;
+        display: block;
+      }
+      .movie-card:hover img {
+        transform: scale(1.06);
+        filter: brightness(0.7);
+      }
+      .card-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          0deg,
+          rgba(8, 8, 8, 0.97) 0%,
+          rgba(8, 8, 8, 0.5) 40%,
+          transparent 65%
+        );
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        padding: 1.1rem;
+      }
+      .card-title {
+        font-family: "DM Sans";
+        font-size: 0.9rem;
+        font-weight: 600;
+        line-height: 1.3;
+        color: var(--white);
+        margin-bottom: 0.25rem;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .card-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .card-year {
+        font-size: 0.75rem;
+        color: var(--gold);
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+      }
+      .card-type {
+        font-size: 0.65rem;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--white-dim);
+        background: rgba(255, 255, 255, 0.08);
+        padding: 0.15rem 0.5rem;
+        border-radius: 100px;
+      }
+      .card-actions {
+        position: absolute;
+        top: 0.75rem;
+        right: 0.75rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+        opacity: 0;
+        transform: translateX(10px);
+        transition: all 0.25s ease;
+      }
+      .movie-card:hover .card-actions {
+        opacity: 1;
+        transform: translateX(0);
+      }
+      .card-btn {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s;
+        backdrop-filter: blur(8px);
+      }
+      .btn-fav {
+        background: rgba(212, 175, 55, 0.15);
+        border: 1px solid rgba(212, 175, 55, 0.4);
+        color: var(--gold);
+      }
+      .btn-fav:hover {
+        background: var(--gold);
+        color: var(--black);
+      }
+      .btn-fav.active {
+        background: var(--gold);
+        color: var(--black);
+      }
+      .btn-view {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: var(--white);
+      }
+      .btn-view:hover {
+        background: var(--white);
+        color: var(--black);
+      }
+
+      /* No poster fallback */
+      .no-poster {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, var(--black-3), var(--black-2));
+        gap: 0.5rem;
+        color: var(--gold);
+        opacity: 0.5;
+        font-size: 2.5rem;
+      }
+      .no-poster span {
+        font-size: 0.7rem;
+        letter-spacing: 0.2em;
+        color: var(--white-dim);
+      }
+
+      /* ── EMPTY STATE ── */
+      .empty-state {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 4rem 2rem;
+        text-align: center;
+        gap: 1rem;
+        color: var(--white-dim);
+      }
+      .empty-icon {
+        font-size: 3rem;
+        opacity: 0.3;
+      }
+      .empty-title {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 1.5rem;
+        font-style: italic;
+        color: var(--white-dim);
+      }
+      .empty-sub {
+        font-size: 0.85rem;
+        color: rgba(200, 192, 176, 0.5);
+        max-width: 280px;
+      }
+
+      /* ── MODAL ── */
+      #modal {
+        position: fixed;
+        inset: 0;
+        z-index: 500;
+        display: none;
+        align-items: flex-end;
+        justify-content: center;
+        background: rgba(0, 0, 0, 0);
+        transition: background 0.3s;
+      }
+      #modal.open {
+        display: flex;
+        background: rgba(0, 0, 0, 0.85);
+        backdrop-filter: blur(8px);
+      }
+      .modal-inner {
+        background: var(--black-2);
+        border: 1px solid rgba(212, 175, 55, 0.2);
+        border-radius: 24px 24px 0 0;
+        width: 100%;
+        max-width: 900px;
+        max-height: 92vh;
+        overflow-y: auto;
+        transform: translateY(100%);
+        transition: transform 0.45s cubic-bezier(0.32, 0.72, 0, 1);
+      }
+      #modal.open .modal-inner {
+        transform: translateY(0);
+      }
+
+      @media (min-width: 768px) {
+        #modal {
+          align-items: center;
+          padding: 2rem;
+        }
+        .modal-inner {
+          border-radius: 20px;
+          max-height: 88vh;
+          transform: translateY(40px) scale(0.97);
+          opacity: 0;
+          transition:
+            transform 0.4s cubic-bezier(0.32, 0.72, 0, 1),
+            opacity 0.3s ease;
+        }
+        #modal.open .modal-inner {
+          transform: translateY(0) scale(1);
+          opacity: 1;
+        }
+      }
+
+      .modal-hero {
+        position: relative;
+        height: clamp(220px, 40vw, 360px);
+        overflow: hidden;
+      }
+      .modal-backdrop {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        filter: blur(3px) brightness(0.4) saturate(0.6);
+        transform: scale(1.05);
+      }
+      .modal-hero-content {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: flex-end;
+        padding: 2rem;
+        background: linear-gradient(0deg, var(--black-2) 0%, transparent 50%);
+        gap: 1.5rem;
+      }
+      .modal-poster {
+        width: clamp(80px, 15vw, 130px);
+        border-radius: 10px;
+        flex-shrink: 0;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+        border: 2px solid rgba(212, 175, 55, 0.2);
+      }
+      .modal-header-info {
+        flex: 1;
+      }
+      .modal-genre {
+        font-size: 0.7rem;
+        letter-spacing: 0.25em;
+        text-transform: uppercase;
+        color: var(--gold);
+        margin-bottom: 0.5rem;
+      }
+      .modal-title {
+        font-family: "Bebas Neue";
+        font-size: clamp(1.6rem, 5vw, 2.8rem);
+        letter-spacing: 0.04em;
+        line-height: 1;
+        color: var(--white);
+        margin-bottom: 0.5rem;
+      }
+      .modal-rating {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        background: rgba(212, 175, 55, 0.15);
+        border: 1px solid rgba(212, 175, 55, 0.3);
+        padding: 0.3rem 0.8rem;
+        border-radius: 100px;
+        font-size: 0.82rem;
+        color: var(--gold);
+        font-weight: 600;
+      }
+
+      .modal-close {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        width: 36px;
+        height: 36px;
+        background: rgba(0, 0, 0, 0.5);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 50%;
+        color: var(--white);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        font-size: 1rem;
+        transition: all 0.2s;
+        backdrop-filter: blur(8px);
+      }
+      .modal-close:hover {
+        background: rgba(255, 255, 255, 0.15);
+      }
+
+      .modal-body {
+        padding: 1.5rem 2rem 2.5rem;
+      }
+      .modal-plot {
+        font-family: "Cormorant Garamond", serif;
+        font-size: clamp(0.95rem, 2vw, 1.1rem);
+        line-height: 1.8;
+        color: var(--white-dim);
+        margin-bottom: 1.5rem;
+        font-style: italic;
+      }
+      .modal-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-bottom: 1.5rem;
+      }
+      .modal-tag {
+        padding: 0.3rem 0.85rem;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 100px;
+        font-size: 0.75rem;
+        color: var(--white-dim);
+        letter-spacing: 0.05em;
+      }
+      .modal-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+      }
+      @media (min-width: 480px) {
+        .modal-grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+      .modal-stat label {
+        display: block;
+        font-size: 0.65rem;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--gold);
+        margin-bottom: 0.25rem;
+        opacity: 0.8;
+      }
+      .modal-stat value {
+        font-size: 0.9rem;
+        color: var(--white);
+        font-weight: 500;
+      }
+      .modal-actions {
+        display: flex;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+      }
+      .btn-primary {
+        flex: 1;
+        min-width: 140px;
+        background: linear-gradient(135deg, var(--gold-light), var(--gold));
+        color: var(--black);
+        border: none;
+        padding: 0.85rem 2rem;
+        border-radius: 100px;
+        font-family: "DM Sans";
+        font-size: 0.85rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: all 0.25s;
+      }
+      .btn-primary:hover {
+        box-shadow: 0 4px 24px rgba(212, 175, 55, 0.4);
+        transform: translateY(-1px);
+      }
+      .btn-secondary {
+        flex: 1;
+        min-width: 140px;
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--white);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        padding: 0.85rem 2rem;
+        border-radius: 100px;
+        font-family: "DM Sans";
+        font-size: 0.85rem;
+        font-weight: 500;
+        letter-spacing: 0.06em;
+        cursor: pointer;
+        transition: all 0.25s;
+      }
+      .btn-secondary:hover {
+        border-color: var(--gold);
+        color: var(--gold);
+      }
+
+      /* ── FAVORITES ── */
+      #favSection {
+        display: none;
+      }
+      #favSection.active {
+        display: block;
+      }
+      #homeSection {
+        display: block;
+      }
+      #homeSection.hidden {
+        display: none;
+      }
+
+      /* ── STATS BAR ── */
+      .stats-bar {
+        display: flex;
+        gap: 2rem;
+        flex-wrap: wrap;
+        margin-bottom: 2rem;
+      }
+      .stat-pill {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(212, 175, 55, 0.15);
+        padding: 0.6rem 1.2rem;
+        border-radius: 100px;
+        font-size: 0.8rem;
+        color: var(--white-dim);
+      }
+      .stat-pill strong {
+        color: var(--gold);
+      }
+
+      /* ── FOOTER ── */
+      footer {
+        border-top: 1px solid rgba(212, 175, 55, 0.1);
+        padding: 3rem 2rem;
+        text-align: center;
+        color: rgba(200, 192, 176, 0.3);
+        font-size: 0.78rem;
+        letter-spacing: 0.1em;
+      }
+      footer strong {
+        color: var(--gold);
+        opacity: 0.6;
+      }
+
+      /* ── ANIMATIONS ── */
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(24px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
       @keyframes fadeIn {
         from {
           opacity: 0;
@@ -86,1094 +1073,384 @@
           opacity: 1;
         }
       }
-      @keyframes slideDown {
-        from {
-          opacity: 0;
-          transform: translateY(-40px);
-        }
+      @keyframes spin {
         to {
-          opacity: 1;
-          transform: translateY(0);
+          transform: rotate(360deg);
         }
       }
-      @keyframes slideUp {
-        from {
-          opacity: 0;
-          transform: translateY(40px);
-        }
-        to {
-          opacity: 1;
-          transform: translateY(0);
-        }
-      }
-      @keyframes float {
+      @keyframes scrollPulse {
         0%,
         100% {
-          transform: translateY(0);
+          opacity: 0.4;
+          transform: scaleY(1);
         }
         50% {
-          transform: translateY(-8px);
+          opacity: 1;
+          transform: scaleY(1.2);
         }
       }
-      @keyframes modalIn {
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 0.5;
+        }
+        50% {
+          opacity: 1;
+        }
+      }
+      @keyframes cardIn {
         from {
           opacity: 0;
-          transform: scale(0.94) translateY(20px);
+          transform: translateY(20px) scale(0.97);
         }
         to {
           opacity: 1;
-          transform: scale(1) translateY(0);
+          transform: translateY(0) scale(1);
         }
       }
-
-      .animate-fade-in {
-        animation: fadeIn 1s ease-out;
-      }
-      .animate-slide-down {
-        animation: slideDown 0.8s ease-out;
-      }
-      .animate-slide-up {
-        animation: slideUp 0.8s ease-out 0.2s backwards;
-      }
-      .afd1 {
-        animation: fadeIn 1s ease-out 0.4s backwards;
-      }
-      .afd2 {
-        animation: fadeIn 1s ease-out 0.6s backwards;
-      }
-      .afd3 {
-        animation: fadeIn 1s ease-out 0.8s backwards;
-      }
-      .animate-float {
-        animation: float 3s ease-in-out infinite;
-      }
-      .animate-modalIn {
-        animation: modalIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-      }
-
-      .scrollbar-hide {
-        -ms-overflow-style: none;
-        scrollbar-width: none;
-      }
-      .scrollbar-hide::-webkit-scrollbar {
-        display: none;
-      }
-
-      .btn-gold {
-        background: linear-gradient(135deg, #f59e0b, #b45309);
-        color: white;
-        font-weight: 700;
-        letter-spacing: 0.07em;
-        text-transform: uppercase;
-        border-radius: 8px;
-        transition: all 0.3s ease;
-        box-shadow: 0 4px 20px rgba(245, 158, 11, 0.3);
-      }
-      .btn-gold:hover {
-        box-shadow: 0 8px 30px rgba(245, 158, 11, 0.55);
-        transform: translateY(-2px);
-      }
-      .btn-gold:disabled {
-        opacity: 0.6;
-        cursor: not-allowed;
-        transform: none;
-      }
-      .btn-outline {
-        border: 2px solid #f59e0b;
-        color: #f59e0b;
-        font-weight: 700;
-        letter-spacing: 0.07em;
-        text-transform: uppercase;
-        border-radius: 8px;
-        transition: all 0.3s ease;
-      }
-      .btn-outline:hover {
-        background: #f59e0b;
-        color: white;
-        transform: translateY(-2px);
-      }
-      .btn-google {
-        background: #1f2937;
-        border: 1px solid #374151;
-        color: white;
-        font-weight: 600;
-        border-radius: 8px;
-        transition: all 0.25s ease;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 10px;
-      }
-      .btn-google:hover {
-        background: #374151;
-        transform: translateY(-1px);
-      }
-
-      .movie-card {
-        flex-shrink: 0;
-        position: relative;
-        overflow: hidden;
-        border-radius: 12px;
-        cursor: pointer;
-        aspect-ratio: 2/3;
-        transition:
-          transform 0.35s ease,
-          box-shadow 0.35s ease;
-        width: 120px;
-      }
-      @media (min-width: 480px) {
-        .movie-card {
-          width: 140px;
-        }
-      }
-      @media (min-width: 640px) {
-        .movie-card {
-          width: 158px;
-        }
-      }
-      @media (min-width: 768px) {
-        .movie-card {
-          width: 172px;
-        }
-      }
-      @media (min-width: 1024px) {
-        .movie-card {
-          width: 190px;
-        }
-      }
-      @media (min-width: 1280px) {
-        .movie-card {
-          width: 208px;
-        }
-      }
-      .movie-card:hover {
-        transform: translateY(-8px) scale(1.03);
-        box-shadow: 0 20px 40px rgba(245, 158, 11, 0.4);
-        z-index: 10;
-      }
-      .poster-img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        transition:
-          transform 0.35s ease,
-          opacity 0.3s ease;
-      }
-      .movie-card:hover .poster-img {
-        transform: scale(1.08);
+      .card-anim {
         opacity: 0;
-      }
-      .hover-content {
-        position: absolute;
-        inset: 0;
-        opacity: 0;
-        transition: opacity 0.3s ease;
-        display: flex;
-        flex-direction: column;
-      }
-      .movie-card:hover .hover-content {
-        opacity: 1;
-      }
-      .trailer-section {
-        flex: 1;
-        background: #000;
-        overflow: hidden;
-      }
-      .trailer-preview {
-        width: 100%;
-        height: 100%;
-      }
-      .trailer-preview iframe {
-        width: 100%;
-        height: 100%;
-        border: none;
-        display: block;
-      }
-      .details-section {
-        background: linear-gradient(to bottom, #1e293b, #0a0f1e);
-        padding: 0.5rem 0.6rem 0.6rem;
-        flex-shrink: 0;
+        animation: cardIn 0.4s ease forwards;
       }
 
-      #mobile-menu {
-        display: none;
-      }
-      #mobile-menu.open {
-        display: flex;
-      }
-
-      .page-x {
-        padding-left: 1rem;
-        padding-right: 1rem;
-      }
-      @media (min-width: 640px) {
-        .page-x {
-          padding-left: 1.5rem;
-          padding-right: 1.5rem;
-        }
-      }
-      @media (min-width: 1024px) {
-        .page-x {
-          padding-left: 3rem;
-          padding-right: 3rem;
-        }
-      }
-      @media (min-width: 1280px) {
-        .page-x {
-          padding-left: 4rem;
-          padding-right: 4rem;
-        }
-      }
-
-      .hero-title {
-        font-family: "Bebas Neue", sans-serif;
-        font-size: clamp(3.2rem, 13vw, 9rem);
-        letter-spacing: 0.04em;
-        line-height: 1;
-      }
-      .hero-sub {
-        font-size: clamp(1rem, 3.5vw, 2rem);
-        letter-spacing: 0.2em;
-      }
-      .section-title {
-        font-family: "Bebas Neue", sans-serif;
-        font-size: clamp(1.5rem, 4vw, 2.4rem);
-        letter-spacing: 0.06em;
-      }
-
-      .auth-input {
-        width: 100%;
-        padding: 0.75rem 1rem;
-        background: rgba(15, 23, 42, 0.7);
-        border: 1px solid rgba(245, 158, 11, 0.25);
-        border-radius: 10px;
-        color: white;
-        font-size: 0.9rem;
-        transition:
-          border-color 0.2s,
-          box-shadow 0.2s;
-        outline: none;
-      }
-      .auth-input:focus {
-        border-color: #f59e0b;
-        box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15);
-      }
-      .auth-input::placeholder {
-        color: #6b7280;
-      }
-
-      .or-divider {
+      /* ── TOAST ── */
+      #toast {
+        position: fixed;
+        bottom: 2rem;
+        left: 50%;
+        transform: translateX(-50%) translateY(100px);
+        background: var(--black-2);
+        border: 1px solid rgba(212, 175, 55, 0.35);
+        color: var(--white);
+        padding: 0.8rem 1.5rem;
+        border-radius: 100px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        z-index: 1000;
         display: flex;
         align-items: center;
-        gap: 0.75rem;
-        color: #4b5563;
-        font-size: 0.8rem;
-        margin: 0.25rem 0;
+        gap: 0.6rem;
+        transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+        white-space: nowrap;
       }
-      .or-divider::before,
-      .or-divider::after {
-        content: "";
-        flex: 1;
-        height: 1px;
-        background: #1f2937;
+      #toast.show {
+        transform: translateX(-50%) translateY(0);
+      }
+      #toast .toast-icon {
+        color: var(--gold);
       }
 
-      .user-avatar-btn {
-        width: 38px;
-        height: 38px;
-        border-radius: 50%;
-        background: linear-gradient(135deg, #f59e0b, #b45309);
+      /* Mobile bottom nav */
+      @media (max-width: 640px) {
+        .nav-tabs {
+          display: none;
+        }
+        .mobile-nav {
+          position: fixed;
+          bottom: 0;
+          left: 0;
+          right: 0;
+          background: rgba(8, 8, 8, 0.97);
+          border-top: 1px solid rgba(212, 175, 55, 0.15);
+          display: flex;
+          z-index: 100;
+          backdrop-filter: blur(20px);
+        }
+        .mobile-tab {
+          flex: 1;
+          padding: 1rem 0.5rem;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 0.25rem;
+          cursor: pointer;
+          transition: all 0.2s;
+          color: var(--white-dim);
+          font-size: 0.6rem;
+          letter-spacing: 0.1em;
+          text-transform: uppercase;
+          position: relative;
+        }
+        .mobile-tab svg {
+          width: 20px;
+          height: 20px;
+        }
+        .mobile-tab.active {
+          color: var(--gold);
+        }
+        .mobile-tab .fav-badge {
+          position: absolute;
+          top: 0.6rem;
+          right: calc(50% - 14px);
+        }
+        body {
+          padding-bottom: 70px;
+        }
+      }
+      @media (min-width: 641px) {
+        .mobile-nav {
+          display: none;
+        }
+      }
+
+      /* Results header */
+      .results-header {
         display: flex;
         align-items: center;
-        justify-content: center;
-        font-family: "Bebas Neue", sans-serif;
-        font-size: 1.1rem;
-        cursor: pointer;
-        border: 2px solid transparent;
-        transition:
-          border-color 0.2s,
-          transform 0.2s;
+        justify-content: space-between;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+        gap: 1rem;
       }
-      .user-avatar-btn:hover {
-        border-color: #fcd34d;
-        transform: scale(1.08);
+      .results-query {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 1rem;
+        font-style: italic;
+        color: var(--white-dim);
       }
-      .user-dropdown {
-        position: absolute;
-        top: calc(100% + 10px);
-        right: 0;
-        background: #111827;
-        border: 1px solid rgba(245, 158, 11, 0.2);
-        border-radius: 14px;
-        padding: 0.5rem;
-        min-width: 220px;
-        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
-        z-index: 100;
+      .results-query strong {
+        color: var(--gold);
+        font-style: normal;
+      }
+
+      /* Page wrapper fix for mobile */
+      @media (max-width: 640px) {
+        nav {
+          padding: 1rem;
+        }
+        section {
+          padding: 3rem 1rem;
+        }
+        .modal-body {
+          padding: 1.25rem 1.25rem 2rem;
+        }
+        .modal-hero-content {
+          padding: 1.25rem;
+          gap: 1rem;
+        }
       }
     </style>
   </head>
   <body>
-    <!-- ═══════════════════════════════════
-     AUTH MODAL
-═══════════════════════════════════ -->
-    <div
-      id="auth-modal"
-      class="hidden fixed inset-0 z-[1000] flex items-center justify-center p-4"
-    >
-      <div
-        id="modal-overlay"
-        class="absolute inset-0 bg-black/80 backdrop-blur-sm"
-      ></div>
+    <!-- Film grain -->
+    <div class="grain"></div>
 
-      <div
-        class="relative w-full max-w-sm sm:max-w-md animate-modalIn bg-[#0d1424] border border-cinegold/20 rounded-2xl shadow-2xl shadow-cinegold/10 overflow-hidden"
-      >
+    <!-- Custom cursor -->
+    <div class="cursor" id="cursor"></div>
+    <div class="cursor-ring" id="cursorRing"></div>
+
+    <!-- NAVBAR -->
+    <nav>
+      <div class="logo">
+        MOVIA
+        <span>Cinema Universe</span>
+      </div>
+      <div class="nav-tabs">
         <div
-          class="h-1 w-full bg-gradient-to-r from-cinegold via-goldLight to-goldDark"
-        ></div>
+          class="nav-tab active"
+          id="navDiscover"
+          onclick="switchTab('home')"
+        >
+          Discover
+        </div>
+        <div class="nav-tab" id="navFavs" onclick="switchTab('favs')">
+          Favourites
+          <div class="fav-badge" id="favBadge">0</div>
+        </div>
+      </div>
+    </nav>
 
-        <div class="p-6 sm:p-8">
-          <div class="flex justify-between items-center mb-6">
-            <span class="gradient-text font-display text-3xl tracking-widest"
-              >MOVIA</span
+    <!-- HERO -->
+    <div id="hero">
+      <div class="seat-bg"></div>
+      <div class="seat-grid"></div>
+
+      <!-- Cinema seats visual -->
+      <div class="seats-visual" id="seatsVisual"></div>
+      <div class="screen-glow"></div>
+      <div class="screen-label">Screen One</div>
+
+      <div
+        style="
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 1.5rem;
+          position: relative;
+          z-index: 5;
+          width: 100%;
+        "
+      >
+        <div class="hero-eyebrow">Now Showing</div>
+        <h1 class="hero-title">
+          Find Your<br />
+          <span class="gold">Perfect</span> <span class="stroke">Film</span>
+        </h1>
+        <p class="hero-subtitle">
+          Search millions of movies, explore universes, and curate your
+          cinematic collection.
+        </p>
+
+        <div class="search-wrap">
+          <div class="search-outer">
+            <svg
+              class="search-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
             >
-            <button
-              id="close-modal"
-              class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 transition flex items-center justify-center text-gray-400 hover:text-white"
-            >
-              <svg
-                class="w-4 h-4"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M6 18L18 6M6 6l12 12"
-                />
-              </svg>
-            </button>
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.35-4.35" />
+            </svg>
+            <input
+              type="text"
+              id="searchInput"
+              placeholder="Search for a movie…"
+              autocomplete="off"
+            />
+            <button class="search-btn" onclick="doSearch()">Search</button>
           </div>
+          <div id="suggestions"></div>
+        </div>
+      </div>
 
-          <!-- LOGIN -->
-          <div id="login-view">
-            <h2 class="text-xl sm:text-2xl font-bold mb-1">Welcome back</h2>
-            <p class="text-gray-400 text-sm mb-5">
-              Sign in to your Movia account
-            </p>
-            <button
-              class="google-signin-btn btn-google w-full py-3 mb-4 text-sm"
-            >
-              <svg class="w-5 h-5" viewBox="0 0 24 24">
-                <path
-                  fill="#4285F4"
-                  d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-                />
-                <path
-                  fill="#34A853"
-                  d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-                />
-                <path
-                  fill="#FBBC05"
-                  d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"
-                />
-                <path
-                  fill="#EA4335"
-                  d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
-                />
-              </svg>
-              Continue with Google
-            </button>
-            <div class="or-divider">or</div>
-            <form id="login-form" class="space-y-3 mt-3">
-              <input
-                id="login-email"
-                type="email"
-                class="auth-input"
-                placeholder="Email address"
-                required
-              />
-              <input
-                id="login-password"
-                type="password"
-                class="auth-input"
-                placeholder="Password"
-                required
-              />
-              <div id="login-error" class="text-sm text-center hidden"></div>
-              <button
-                type="submit"
-                data-label="Sign In"
-                class="btn-gold w-full py-3 text-sm"
-              >
-                Sign In
-              </button>
-            </form>
-            <button
-              id="go-to-reset"
-              class="w-full text-center text-xs text-gray-500 hover:text-cinegold transition mt-3"
-            >
-              Forgot your password?
-            </button>
-            <p class="text-center text-sm text-gray-400 mt-5">
-              No account?
-              <button
-                id="go-to-signup"
-                class="text-cinegold hover:text-goldLight font-semibold transition"
-              >
-                Sign up free
-              </button>
-            </p>
+      <div class="scroll-hint">
+        <div class="scroll-line"></div>
+        Scroll to explore
+      </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div id="homeSection">
+      <section>
+        <!-- Loader -->
+        <div id="loader">
+          <div class="film-loader"></div>
+          <div class="loader-text">Searching the archives…</div>
+        </div>
+
+        <!-- Results -->
+        <div id="resultsArea" style="display: none">
+          <div class="results-header">
+            <div>
+              <div class="section-title">
+                <span class="accent">Results</span>
+              </div>
+              <div class="results-query" id="resultsQuery"></div>
+            </div>
           </div>
+          <div class="movies-grid" id="resultsGrid"></div>
+        </div>
 
-          <!-- SIGNUP -->
-          <div id="signup-view" class="hidden">
-            <h2 class="text-xl sm:text-2xl font-bold mb-1">Create account</h2>
-            <p class="text-gray-400 text-sm mb-5">
-              Join Movia and start watching
-            </p>
-            <button
-              class="google-signin-btn btn-google w-full py-3 mb-4 text-sm"
-            >
-              <svg class="w-5 h-5" viewBox="0 0 24 24">
-                <path
-                  fill="#4285F4"
-                  d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-                />
-                <path
-                  fill="#34A853"
-                  d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-                />
-                <path
-                  fill="#FBBC05"
-                  d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"
-                />
-                <path
-                  fill="#EA4335"
-                  d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
-                />
-              </svg>
-              Continue with Google
-            </button>
-            <div class="or-divider">or</div>
-            <form id="signup-form" class="space-y-3 mt-3">
-              <input
-                id="signup-name"
-                type="text"
-                class="auth-input"
-                placeholder="Full name"
-                required
-              />
-              <input
-                id="signup-email"
-                type="email"
-                class="auth-input"
-                placeholder="Email address"
-                required
-              />
-              <input
-                id="signup-password"
-                type="password"
-                class="auth-input"
-                placeholder="Password (min 6)"
-                required
-              />
-              <input
-                id="signup-confirm"
-                type="password"
-                class="auth-input"
-                placeholder="Confirm password"
-                required
-              />
-              <div id="signup-error" class="text-sm text-center hidden"></div>
-              <button
-                type="submit"
-                data-label="Create Account"
-                class="btn-gold w-full py-3 text-sm"
-              >
-                Create Account
-              </button>
-            </form>
-            <p class="text-center text-sm text-gray-400 mt-5">
-              Already have an account?
-              <button
-                id="go-to-login"
-                class="text-cinegold hover:text-goldLight font-semibold transition"
-              >
-                Sign in
-              </button>
-            </p>
+        <!-- Initial featured -->
+        <div id="featuredArea">
+          <div class="section-title" style="margin-bottom: 2rem">
+            <span class="accent">Featured</span> Titles
           </div>
+          <div class="movies-grid" id="featuredGrid"></div>
+        </div>
+      </section>
+    </div>
 
-          <!-- RESET PASSWORD -->
-          <div id="reset-view" class="hidden">
-            <h2 class="text-xl sm:text-2xl font-bold mb-1">Reset password</h2>
-            <p class="text-gray-400 text-sm mb-5">
-              We'll send a reset link to your email
-            </p>
-            <form id="reset-form" class="space-y-3">
-              <input
-                id="reset-email"
-                type="email"
-                class="auth-input"
-                placeholder="Email address"
-                required
-              />
-              <div id="reset-msg" class="text-sm text-center hidden"></div>
-              <button
-                type="submit"
-                data-label="Send Reset Email"
-                class="btn-gold w-full py-3 text-sm"
-              >
-                Send Reset Email
-              </button>
-            </form>
+    <!-- FAVOURITES SECTION -->
+    <div id="favSection">
+      <section>
+        <div class="section-title" style="margin-bottom: 1.5rem">
+          <span class="accent">Your</span> Collection
+        </div>
+        <div class="stats-bar">
+          <div class="stat-pill">
+            Saved: <strong id="favCount">0</strong> films
+          </div>
+        </div>
+        <div id="favGrid" class="movies-grid"></div>
+      </section>
+    </div>
+
+    <!-- MOBILE NAV -->
+    <div class="mobile-nav">
+      <div
+        class="mobile-tab active"
+        id="mobileDiscover"
+        onclick="switchTab('home')"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+        >
+          <circle cx="11" cy="11" r="8" />
+          <path d="m21 21-4.35-4.35" />
+        </svg>
+        Discover
+      </div>
+      <div class="mobile-tab" id="mobileFavs" onclick="switchTab('favs')">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+        >
+          <path
+            d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"
+          />
+        </svg>
+        Favourites
+        <div class="fav-badge" id="favBadgeMobile">0</div>
+      </div>
+    </div>
+
+    <!-- DETAIL MODAL -->
+    <div id="modal" onclick="closeModal(event)">
+      <div class="modal-inner" id="modalInner">
+        <div class="modal-hero">
+          <img class="modal-backdrop" id="modalBackdrop" src="" alt="" />
+          <div class="modal-hero-content">
+            <img class="modal-poster" id="modalPoster" src="" alt="" />
+            <div class="modal-header-info">
+              <div class="modal-genre" id="modalGenre"></div>
+              <div class="modal-title" id="modalTitle"></div>
+              <div class="modal-rating" id="modalRating">
+                <span>⭐</span> <span id="modalRatingVal">—</span>
+              </div>
+            </div>
+          </div>
+          <button class="modal-close" onclick="closeModalBtn()">✕</button>
+        </div>
+        <div class="modal-body">
+          <p class="modal-plot" id="modalPlot"></p>
+          <div class="modal-tags" id="modalTags"></div>
+          <div class="modal-grid" id="modalGrid"></div>
+          <div class="modal-actions">
             <button
-              id="back-to-login"
-              class="w-full text-center text-sm text-gray-400 hover:text-cinegold transition mt-4"
+              class="btn-primary"
+              id="modalFavBtn"
+              onclick="toggleFavFromModal()"
             >
-              ← Back to sign in
+              ♥ Add to Favourites
+            </button>
+            <button class="btn-secondary" onclick="closeModalBtn()">
+              Close
             </button>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- ═══════════════════════════════════
-     PRIMARY NAV
-═══════════════════════════════════ -->
-    <nav
-      class="sticky top-0 z-50 bg-deepBlack/90 backdrop-blur-md border-b border-cinegold/10"
-    >
-      <div class="page-x flex justify-between items-center py-4">
-        <span
-          class="gradient-text font-display text-4xl sm:text-5xl tracking-widest cursor-pointer select-none hover:scale-105 transition-transform duration-300"
-          >MOVIA</span
-        >
+    <!-- TOAST -->
+    <div id="toast">
+      <span class="toast-icon">✦</span> <span id="toastMsg"></span>
+    </div>
 
-        <!-- Logged-out buttons (desktop) -->
-        <div id="nav-auth-area" class="hidden sm:flex gap-3">
-          <button id="nav-login-btn" class="btn-outline px-5 py-2.5 text-sm">
-            Login
-          </button>
-          <button id="nav-signup-btn" class="btn-gold px-5 py-2.5 text-sm">
-            Sign Up
-          </button>
-        </div>
-
-        <!-- Logged-in avatar (desktop) -->
-        <div
-          id="nav-user-area"
-          class="hidden sm:flex items-center gap-3 relative"
-        >
-          <div id="user-avatar" class="user-avatar-btn">
-            <span id="user-initial">U</span>
-          </div>
-          <div id="user-dropdown" class="user-dropdown hidden">
-            <div class="px-3 py-2 border-b border-white/5 mb-1">
-              <p
-                id="user-name-label"
-                class="font-semibold text-sm text-white truncate"
-              ></p>
-              <p
-                id="user-email-label"
-                class="text-xs text-gray-400 truncate"
-              ></p>
-            </div>
-            <button
-              id="logout-btn"
-              class="w-full text-left px-3 py-2 text-sm text-red-400 hover:bg-red-400/10 rounded-lg transition flex items-center gap-2"
-            >
-              <svg
-                class="w-4 h-4"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
-                />
-              </svg>
-              Sign out
-            </button>
-          </div>
-        </div>
-
-        <!-- Hamburger -->
-        <button
-          id="hamburger-btn"
-          class="sm:hidden flex flex-col gap-1.5 p-2"
-          aria-label="Toggle menu"
-        >
-          <span class="block w-6 h-0.5 bg-cinegold"></span>
-          <span class="block w-6 h-0.5 bg-cinegold"></span>
-          <span class="block w-4 h-0.5 bg-cinegold"></span>
-        </button>
-      </div>
-
-      <!-- Mobile menu -->
-      <div
-        id="mobile-menu"
-        class="sm:hidden flex-col gap-4 bg-darkNavy border-t border-cinegold/10 page-x py-5"
-      >
-        <a
-          href="#home"
-          class="nav-link text-base font-medium hover:text-goldLight transition-colors"
-          >Home</a
-        >
-        <a
-          href="#liveshows"
-          class="nav-link text-base font-medium hover:text-goldLight transition-colors"
-          >Live Shows</a
-        >
-        <a
-          href="#movies"
-          class="nav-link text-base font-medium hover:text-goldLight transition-colors"
-          >Movies</a
-        >
-        <a
-          href="#sports"
-          class="nav-link text-base font-medium hover:text-goldLight transition-colors"
-          >Sports</a
-        >
-        <a
-          href="#school"
-          class="nav-link text-base font-medium hover:text-goldLight transition-colors"
-          >School</a
-        >
-        <a
-          href="#music"
-          class="nav-link text-base font-medium hover:text-goldLight transition-colors"
-          >Music</a
-        >
-        <div class="flex gap-3 pt-3 border-t border-cinegold/10">
-          <button
-            id="mobile-login-btn"
-            class="btn-outline flex-1 py-2.5 text-sm"
-          >
-            Login
-          </button>
-          <button id="mobile-signup-btn" class="btn-gold flex-1 py-2.5 text-sm">
-            Sign Up
-          </button>
-        </div>
-      </div>
-    </nav>
-
-    <!-- SECONDARY NAV (desktop) -->
-    <nav
-      class="hidden md:flex bg-darkNavy/80 border-b border-cinegold/10 page-x py-4 gap-6 lg:gap-10 justify-end"
-    >
-      <a
-        href="#home"
-        class="nav-link text-sm lg:text-base font-medium hover:text-goldLight transition-colors"
-        >Home</a
-      >
-      <a
-        href="#liveshows"
-        class="nav-link text-sm lg:text-base font-medium hover:text-goldLight transition-colors"
-        >Live Shows</a
-      >
-      <a
-        href="#movies"
-        class="nav-link text-sm lg:text-base font-medium hover:text-goldLight transition-colors"
-        >Movies</a
-      >
-      <a
-        href="#sports"
-        class="nav-link text-sm lg:text-base font-medium hover:text-goldLight transition-colors"
-        >Sports</a
-      >
-      <a
-        href="#school"
-        class="nav-link text-sm lg:text-base font-medium hover:text-goldLight transition-colors"
-        >School</a
-      >
-      <a
-        href="#music"
-        class="nav-link text-sm lg:text-base font-medium hover:text-goldLight transition-colors"
-        >Music</a
-      >
-    </nav>
-
-    <!-- ═══════════════════════════════════
-     HERO
-═══════════════════════════════════ -->
-    <section
-      id="home"
-      class="relative min-h-screen overflow-hidden flex items-center justify-center"
-    >
-      <div class="absolute inset-0 -z-10">
-        <video
-          autoplay
-          muted
-          loop
-          playsinline
-          id="hero-video"
-          class="w-full h-full object-cover opacity-40"
-        >
-          <source src="" type="video/mp4" />
-        </video>
-        <div
-          class="absolute inset-0 bg-gradient-to-b from-deepBlack/60 via-transparent to-deepBlack"
-        ></div>
-      </div>
-
-      <div
-        class="z-10 text-center page-x w-full max-w-3xl mx-auto py-20 md:py-24 space-y-5 sm:space-y-7 animate-fade-in"
-      >
-        <div class="space-y-1">
-          <h1 class="hero-title gradient-text animate-slide-down">WELCOME</h1>
-          <p
-            class="hero-sub font-light tracking-widest text-goldLight/90 animate-slide-up"
-          >
-            to movia
-          </p>
-        </div>
-        <p
-          class="text-sm sm:text-base md:text-lg text-gray-300 max-w-lg mx-auto font-light afd1"
-        >
-          Your gateway to unlimited entertainment. Stream the latest movies,
-          shows, and live sports.
-        </p>
-        <div
-          class="flex flex-col min-[400px]:flex-row gap-3 justify-center items-center afd2"
-        >
-          <button
-            id="hero-signup-btn"
-            class="btn-gold w-full min-[400px]:w-auto px-7 sm:px-9 py-3.5 text-sm sm:text-base"
-          >
-            Sign Up Now
-          </button>
-          <button
-            id="hero-login-btn"
-            class="btn-outline w-full min-[400px]:w-auto px-7 sm:px-9 py-3.5 text-sm sm:text-base"
-          >
-            Login
-          </button>
-        </div>
-        <div
-          class="max-w-xs sm:max-w-sm md:max-w-md mx-auto afd3 animate-float"
-        >
-          <div
-            class="backdrop-blur-lg bg-darkNavy/40 border border-cinegold/20 rounded-2xl p-5 sm:p-7 shadow-2xl shadow-cinegold/10"
-          >
-            <h3 class="text-base sm:text-lg font-semibold mb-4 text-goldLight">
-              Get Early Access
-            </h3>
-            <div class="space-y-3">
-              <input
-                type="email"
-                placeholder="Enter your email address"
-                class="w-full px-4 py-3 bg-deepBlack/60 border border-cinegold/30 rounded-xl text-white placeholder-gray-500 focus:ring-2 focus:ring-cinegold focus:border-transparent focus:outline-none transition-all text-sm"
-              />
-              <button id="hero-notify-btn" class="btn-gold w-full py-3 text-sm">
-                Notify Me
-              </button>
-            </div>
-          </div>
-        </div>
-        <div class="absolute bottom-5 left-1/2 -translate-x-1/2 animate-bounce">
-          <svg
-            class="w-5 h-5 text-cinegold"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M19 14l-7 7m0 0l-7-7m7 7V3"
-            />
-          </svg>
-        </div>
-      </div>
-    </section>
-
-    <!-- ═══════════════════════════════════
-     MOVIE SECTIONS
-═══════════════════════════════════ -->
-    <main
-      id="movies"
-      class="py-8 sm:py-12 space-y-12 sm:space-y-16 lg:space-y-20"
-    >
-      <!-- Macro for each row — repeated cleanly -->
-      <div class="page-x">
-        <div class="flex items-center justify-between mb-4 sm:mb-6">
-          <h2 class="section-title gradient-text">Newest</h2>
-          <button
-            class="text-cinegold hover:text-goldLight transition-colors flex items-center gap-1.5 text-xs sm:text-sm font-semibold"
-          >
-            View All
-            <svg
-              class="w-4 h-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M9 5l7 7-7 7"
-              />
-            </svg>
-          </button>
-        </div>
-        <div
-          class="flex overflow-x-auto gap-2.5 sm:gap-3 scrollbar-hide pb-2"
-          id="newest-movies"
-        ></div>
-      </div>
-
-      <div class="page-x">
-        <div class="flex items-center justify-between mb-4 sm:mb-6">
-          <h2 class="section-title gradient-text">Action</h2>
-          <button
-            class="text-cinegold hover:text-goldLight transition-colors flex items-center gap-1.5 text-xs sm:text-sm font-semibold"
-          >
-            View All
-            <svg
-              class="w-4 h-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M9 5l7 7-7 7"
-              />
-            </svg>
-          </button>
-        </div>
-        <div
-          class="flex overflow-x-auto gap-2.5 sm:gap-3 scrollbar-hide pb-2"
-          id="action-movies"
-        ></div>
-      </div>
-
-      <div id="comedy" class="page-x">
-        <div class="flex items-center justify-between mb-4 sm:mb-6">
-          <h2 class="section-title gradient-text">Comedy</h2>
-          <button
-            class="text-cinegold hover:text-goldLight transition-colors flex items-center gap-1.5 text-xs sm:text-sm font-semibold"
-          >
-            View All
-            <svg
-              class="w-4 h-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M9 5l7 7-7 7"
-              />
-            </svg>
-          </button>
-        </div>
-        <div
-          class="flex overflow-x-auto gap-2.5 sm:gap-3 scrollbar-hide pb-2"
-          id="comedy-movies"
-        ></div>
-      </div>
-
-      <div id="romance" class="page-x">
-        <div class="flex items-center justify-between mb-4 sm:mb-6">
-          <h2 class="section-title gradient-text">Romance</h2>
-          <button
-            class="text-cinegold hover:text-goldLight transition-colors flex items-center gap-1.5 text-xs sm:text-sm font-semibold"
-          >
-            View All
-            <svg
-              class="w-4 h-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M9 5l7 7-7 7"
-              />
-            </svg>
-          </button>
-        </div>
-        <div
-          class="flex overflow-x-auto gap-2.5 sm:gap-3 scrollbar-hide pb-2"
-          id="romance-movies"
-        ></div>
-      </div>
-
-      <div id="series" class="page-x">
-        <div class="flex items-center justify-between mb-4 sm:mb-6">
-          <h2 class="section-title gradient-text">TV Series</h2>
-          <button
-            class="text-cinegold hover:text-goldLight transition-colors flex items-center gap-1.5 text-xs sm:text-sm font-semibold"
-          >
-            View All
-            <svg
-              class="w-4 h-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M9 5l7 7-7 7"
-              />
-            </svg>
-          </button>
-        </div>
-        <div
-          class="flex overflow-x-auto gap-2.5 sm:gap-3 scrollbar-hide pb-2"
-          id="series-movies"
-        ></div>
-      </div>
-
-      <div id="sports" class="page-x">
-        <div class="flex items-center justify-between mb-4 sm:mb-6">
-          <h2 class="section-title gradient-text">Sports</h2>
-          <button
-            class="text-cinegold hover:text-goldLight transition-colors flex items-center gap-1.5 text-xs sm:text-sm font-semibold"
-          >
-            View All
-            <svg
-              class="w-4 h-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M9 5l7 7-7 7"
-              />
-            </svg>
-          </button>
-        </div>
-        <div
-          class="flex overflow-x-auto gap-2.5 sm:gap-3 scrollbar-hide pb-2"
-          id="sports-movies"
-        ></div>
-      </div>
-
-      <div id="liveshows" class="page-x">
-        <div class="flex items-center justify-between mb-4 sm:mb-6">
-          <h2 class="section-title gradient-text">Live Shows</h2>
-          <button
-            class="text-cinegold hover:text-goldLight transition-colors flex items-center gap-1.5 text-xs sm:text-sm font-semibold"
-          >
-            View All
-            <svg
-              class="w-4 h-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M9 5l7 7-7 7"
-              />
-            </svg>
-          </button>
-        </div>
-        <div
-          class="flex overflow-x-auto gap-2.5 sm:gap-3 scrollbar-hide pb-2"
-          id="liveshows-movies"
-        ></div>
-      </div>
-
-      <div id="school" class="page-x">
-        <div class="flex items-center justify-between mb-4 sm:mb-6">
-          <h2 class="section-title gradient-text">School</h2>
-          <button
-            class="text-cinegold hover:text-goldLight transition-colors flex items-center gap-1.5 text-xs sm:text-sm font-semibold"
-          >
-            View All
-            <svg
-              class="w-4 h-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M9 5l7 7-7 7"
-              />
-            </svg>
-          </button>
-        </div>
-        <div
-          class="flex overflow-x-auto gap-2.5 sm:gap-3 scrollbar-hide pb-2"
-          id="school-movies"
-        ></div>
-      </div>
-
-      <div id="music" class="page-x">
-        <div class="flex items-center justify-between mb-4 sm:mb-6">
-          <h2 class="section-title gradient-text">Music</h2>
-          <button
-            class="text-cinegold hover:text-goldLight transition-colors flex items-center gap-1.5 text-xs sm:text-sm font-semibold"
-          >
-            View All
-            <svg
-              class="w-4 h-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M9 5l7 7-7 7"
-              />
-            </svg>
-          </button>
-        </div>
-        <div
-          class="flex overflow-x-auto gap-2.5 sm:gap-3 scrollbar-hide pb-2"
-          id="music-movies"
-        ></div>
-      </div>
-    </main>
-
-    <footer
-      class="border-t border-cinegold/10 mt-8 py-8 page-x text-center text-gray-500 text-xs sm:text-sm"
-    >
-      © 2025 Movia. All rights reserved.
+    <!-- FOOTER -->
+    <footer>
+      <strong>MOVIA</strong> &nbsp;·&nbsp; Your cinematic universe &nbsp;·&nbsp;
+      Powered by OMDB API
     </footer>
 
-    <script>
-      const hBtn = document.getElementById("hamburger-btn");
-      const hMenu = document.getElementById("mobile-menu");
-      hBtn.addEventListener("click", () => hMenu.classList.toggle("open"));
-      hMenu
-        .querySelectorAll("a")
-        .forEach((a) =>
-          a.addEventListener("click", () => hMenu.classList.remove("open")),
-        );
-    </script>
-    <script type="module" src="auth.js"></script>
     <script src="demo.js"></script>
   </body>
 </html>

@@ -14,9 +14,8 @@ import {
   updateProfile,
 } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-auth.js";
 
-// ─────────────────────────────────────────────
+
 //  FIREBASE CONFIG
-// ─────────────────────────────────────────────
 const firebaseConfig = {
   apiKey: "AIzaSyCNDY02p3MegvG_C_0xVoYoTqCmXqHE0LY",
   authDomain: "movia-a19e7.firebaseapp.com",
@@ -37,7 +36,7 @@ const provider = new GoogleAuthProvider();
 //  All successful logins/signups go to index.html
 // ─────────────────────────────────────────────
 function goToApp() {
-  window.location.href = "index.html";
+  window.location.href = "demo.html";
 }
 
 // ─────────────────────────────────────────────
