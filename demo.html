@@ -1,0 +1,1179 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Movia - Your Ultimate Entertainment Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              cinegold: "#F59E0B",
+              goldLight: "#FCD34D",
+              goldDark: "#B45309",
+              deepBlack: "#0A0F1E",
+              darkNavy: "#111827",
+            },
+            fontFamily: {
+              display: ["Bebas Neue", "sans-serif"],
+              body: ["DM Sans", "sans-serif"],
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        font-family: "DM Sans", sans-serif;
+        background: #0a0f1e;
+        color: white;
+        overflow-x: hidden;
+      }
+
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 9999;
+        opacity: 0.3;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+      }
+
+      .gradient-text {
+        background: linear-gradient(135deg, #f59e0b, #fcd34d);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .nav-link {
+        position: relative;
+      }
+      .nav-link::after {
+        content: "";
+        position: absolute;
+        bottom: -4px;
+        left: 0;
+        width: 0;
+        height: 2px;
+        background: linear-gradient(90deg, #f59e0b, #fcd34d);
+        transition: width 0.3s ease;
+      }
+      .nav-link:hover::after {
+        width: 100%;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      @keyframes slideDown {
+        from {
+          opacity: 0;
+          transform: translateY(-40px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      @keyframes slideUp {
+        from {
+          opacity: 0;
+          transform: translateY(40px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-8px);
+        }
+      }
+      @keyframes modalIn {
+        from {
+          opacity: 0;
+          transform: scale(0.94) translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1) translateY(0);
+        }
+      }
+
+      .animate-fade-in {
+        animation: fadeIn 1s ease-out;
+      }
+      .animate-slide-down {
+        animation: slideDown 0.8s ease-out;
+      }
+      .animate-slide-up {
+        animation: slideUp 0.8s ease-out 0.2s backwards;
+      }
+      .afd1 {
+        animation: fadeIn 1s ease-out 0.4s backwards;
+      }
+      .afd2 {
+        animation: fadeIn 1s ease-out 0.6s backwards;
+      }
+      .afd3 {
+        animation: fadeIn 1s ease-out 0.8s backwards;
+      }
+      .animate-float {
+        animation: float 3s ease-in-out infinite;
+      }
+      .animate-modalIn {
+        animation: modalIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      }
+
+      .scrollbar-hide {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+      .scrollbar-hide::-webkit-scrollbar {
+        display: none;
+      }
+
+      .btn-gold {
+        background: linear-gradient(135deg, #f59e0b, #b45309);
+        color: white;
+        font-weight: 700;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 20px rgba(245, 158, 11, 0.3);
+      }
+      .btn-gold:hover {
+        box-shadow: 0 8px 30px rgba(245, 158, 11, 0.55);
+        transform: translateY(-2px);
+      }
+      .btn-gold:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+      }
+      .btn-outline {
+        border: 2px solid #f59e0b;
+        color: #f59e0b;
+        font-weight: 700;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+      }
+      .btn-outline:hover {
+        background: #f59e0b;
+        color: white;
+        transform: translateY(-2px);
+      }
+      .btn-google {
+        background: #1f2937;
+        border: 1px solid #374151;
+        color: white;
+        font-weight: 600;
+        border-radius: 8px;
+        transition: all 0.25s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+      }
+      .btn-google:hover {
+        background: #374151;
+        transform: translateY(-1px);
+      }
+
+      .movie-card {
+        flex-shrink: 0;
+        position: relative;
+        overflow: hidden;
+        border-radius: 12px;
+        cursor: pointer;
+        aspect-ratio: 2/3;
+        transition:
+          transform 0.35s ease,
+          box-shadow 0.35s ease;
+        width: 120px;
+      }
+      @media (min-width: 480px) {
+        .movie-card {
+          width: 140px;
+        }
+      }
+      @media (min-width: 640px) {
+        .movie-card {
+          width: 158px;
+        }
+      }
+      @media (min-width: 768px) {
+        .movie-card {
+          width: 172px;
+        }
+      }
+      @media (min-width: 1024px) {
+        .movie-card {
+          width: 190px;
+        }
+      }
+      @media (min-width: 1280px) {
+        .movie-card {
+          width: 208px;
+        }
+      }
+      .movie-card:hover {
+        transform: translateY(-8px) scale(1.03);
+        box-shadow: 0 20px 40px rgba(245, 158, 11, 0.4);
+        z-index: 10;
+      }
+      .poster-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition:
+          transform 0.35s ease,
+          opacity 0.3s ease;
+      }
+      .movie-card:hover .poster-img {
+        transform: scale(1.08);
+        opacity: 0;
+      }
+      .hover-content {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        display: flex;
+        flex-direction: column;
+      }
+      .movie-card:hover .hover-content {
+        opacity: 1;
+      }
+      .trailer-section {
+        flex: 1;
+        background: #000;
+        overflow: hidden;
+      }
+      .trailer-preview {
+        width: 100%;
+        height: 100%;
+      }
+      .trailer-preview iframe {
+        width: 100%;
+        height: 100%;
+        border: none;
+        display: block;
+      }
+      .details-section {
+        background: linear-gradient(to bottom, #1e293b, #0a0f1e);
+        padding: 0.5rem 0.6rem 0.6rem;
+        flex-shrink: 0;
+      }
+
+      #mobile-menu {
+        display: none;
+      }
+      #mobile-menu.open {
+        display: flex;
+      }
+
+      .page-x {
+        padding-left: 1rem;
+        padding-right: 1rem;
+      }
+      @media (min-width: 640px) {
+        .page-x {
+          padding-left: 1.5rem;
+          padding-right: 1.5rem;
+        }
+      }
+      @media (min-width: 1024px) {
+        .page-x {
+          padding-left: 3rem;
+          padding-right: 3rem;
+        }
+      }
+      @media (min-width: 1280px) {
+        .page-x {
+          padding-left: 4rem;
+          padding-right: 4rem;
+        }
+      }
+
+      .hero-title {
+        font-family: "Bebas Neue", sans-serif;
+        font-size: clamp(3.2rem, 13vw, 9rem);
+        letter-spacing: 0.04em;
+        line-height: 1;
+      }
+      .hero-sub {
+        font-size: clamp(1rem, 3.5vw, 2rem);
+        letter-spacing: 0.2em;
+      }
+      .section-title {
+        font-family: "Bebas Neue", sans-serif;
+        font-size: clamp(1.5rem, 4vw, 2.4rem);
+        letter-spacing: 0.06em;
+      }
+
+      .auth-input {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        background: rgba(15, 23, 42, 0.7);
+        border: 1px solid rgba(245, 158, 11, 0.25);
+        border-radius: 10px;
+        color: white;
+        font-size: 0.9rem;
+        transition:
+          border-color 0.2s,
+          box-shadow 0.2s;
+        outline: none;
+      }
+      .auth-input:focus {
+        border-color: #f59e0b;
+        box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15);
+      }
+      .auth-input::placeholder {
+        color: #6b7280;
+      }
+
+      .or-divider {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        color: #4b5563;
+        font-size: 0.8rem;
+        margin: 0.25rem 0;
+      }
+      .or-divider::before,
+      .or-divider::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: #1f2937;
+      }
+
+      .user-avatar-btn {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #f59e0b, #b45309);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 1.1rem;
+        cursor: pointer;
+        border: 2px solid transparent;
+        transition:
+          border-color 0.2s,
+          transform 0.2s;
+      }
+      .user-avatar-btn:hover {
+        border-color: #fcd34d;
+        transform: scale(1.08);
+      }
+      .user-dropdown {
+        position: absolute;
+        top: calc(100% + 10px);
+        right: 0;
+        background: #111827;
+        border: 1px solid rgba(245, 158, 11, 0.2);
+        border-radius: 14px;
+        padding: 0.5rem;
+        min-width: 220px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+        z-index: 100;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ═══════════════════════════════════
+     AUTH MODAL
+═══════════════════════════════════ -->
+    <div
+      id="auth-modal"
+      class="hidden fixed inset-0 z-[1000] flex items-center justify-center p-4"
+    >
+      <div
+        id="modal-overlay"
+        class="absolute inset-0 bg-black/80 backdrop-blur-sm"
+      ></div>
+
+      <div
+        class="relative w-full max-w-sm sm:max-w-md animate-modalIn bg-[#0d1424] border border-cinegold/20 rounded-2xl shadow-2xl shadow-cinegold/10 overflow-hidden"
+      >
+        <div
+          class="h-1 w-full bg-gradient-to-r from-cinegold via-goldLight to-goldDark"
+        ></div>
+
+        <div class="p-6 sm:p-8">
+          <div class="flex justify-between items-center mb-6">
+            <span class="gradient-text font-display text-3xl tracking-widest"
+              >MOVIA</span
+            >
+            <button
+              id="close-modal"
+              class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 transition flex items-center justify-center text-gray-400 hover:text-white"
+            >
+              <svg
+                class="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M6 18L18 6M6 6l12 12"
+                />
+              </svg>
+            </button>
+          </div>
+
+          <!-- LOGIN -->
+          <div id="login-view">
+            <h2 class="text-xl sm:text-2xl font-bold mb-1">Welcome back</h2>
+            <p class="text-gray-400 text-sm mb-5">
+              Sign in to your Movia account
+            </p>
+            <button
+              class="google-signin-btn btn-google w-full py-3 mb-4 text-sm"
+            >
+              <svg class="w-5 h-5" viewBox="0 0 24 24">
+                <path
+                  fill="#4285F4"
+                  d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+                />
+                <path
+                  fill="#34A853"
+                  d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+                />
+                <path
+                  fill="#FBBC05"
+                  d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"
+                />
+                <path
+                  fill="#EA4335"
+                  d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+                />
+              </svg>
+              Continue with Google
+            </button>
+            <div class="or-divider">or</div>
+            <form id="login-form" class="space-y-3 mt-3">
+              <input
+                id="login-email"
+                type="email"
+                class="auth-input"
+                placeholder="Email address"
+                required
+              />
+              <input
+                id="login-password"
+                type="password"
+                class="auth-input"
+                placeholder="Password"
+                required
+              />
+              <div id="login-error" class="text-sm text-center hidden"></div>
+              <button
+                type="submit"
+                data-label="Sign In"
+                class="btn-gold w-full py-3 text-sm"
+              >
+                Sign In
+              </button>
+            </form>
+            <button
+              id="go-to-reset"
+              class="w-full text-center text-xs text-gray-500 hover:text-cinegold transition mt-3"
+            >
+              Forgot your password?
+            </button>
+            <p class="text-center text-sm text-gray-400 mt-5">
+              No account?
+              <button
+                id="go-to-signup"
+                class="text-cinegold hover:text-goldLight font-semibold transition"
+              >
+                Sign up free
+              </button>
+            </p>
+          </div>
+
+          <!-- SIGNUP -->
+          <div id="signup-view" class="hidden">
+            <h2 class="text-xl sm:text-2xl font-bold mb-1">Create account</h2>
+            <p class="text-gray-400 text-sm mb-5">
+              Join Movia and start watching
+            </p>
+            <button
+              class="google-signin-btn btn-google w-full py-3 mb-4 text-sm"
+            >
+              <svg class="w-5 h-5" viewBox="0 0 24 24">
+                <path
+                  fill="#4285F4"
+                  d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+                />
+                <path
+                  fill="#34A853"
+                  d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+                />
+                <path
+                  fill="#FBBC05"
+                  d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"
+                />
+                <path
+                  fill="#EA4335"
+                  d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+                />
+              </svg>
+              Continue with Google
+            </button>
+            <div class="or-divider">or</div>
+            <form id="signup-form" class="space-y-3 mt-3">
+              <input
+                id="signup-name"
+                type="text"
+                class="auth-input"
+                placeholder="Full name"
+                required
+              />
+              <input
+                id="signup-email"
+                type="email"
+                class="auth-input"
+                placeholder="Email address"
+                required
+              />
+              <input
+                id="signup-password"
+                type="password"
+                class="auth-input"
+                placeholder="Password (min 6)"
+                required
+              />
+              <input
+                id="signup-confirm"
+                type="password"
+                class="auth-input"
+                placeholder="Confirm password"
+                required
+              />
+              <div id="signup-error" class="text-sm text-center hidden"></div>
+              <button
+                type="submit"
+                data-label="Create Account"
+                class="btn-gold w-full py-3 text-sm"
+              >
+                Create Account
+              </button>
+            </form>
+            <p class="text-center text-sm text-gray-400 mt-5">
+              Already have an account?
+              <button
+                id="go-to-login"
+                class="text-cinegold hover:text-goldLight font-semibold transition"
+              >
+                Sign in
+              </button>
+            </p>
+          </div>
+
+          <!-- RESET PASSWORD -->
+          <div id="reset-view" class="hidden">
+            <h2 class="text-xl sm:text-2xl font-bold mb-1">Reset password</h2>
+            <p class="text-gray-400 text-sm mb-5">
+              We'll send a reset link to your email
+            </p>
+            <form id="reset-form" class="space-y-3">
+              <input
+                id="reset-email"
+                type="email"
+                class="auth-input"
+                placeholder="Email address"
+                required
+              />
+              <div id="reset-msg" class="text-sm text-center hidden"></div>
+              <button
+                type="submit"
+                data-label="Send Reset Email"
+                class="btn-gold w-full py-3 text-sm"
+              >
+                Send Reset Email
+              </button>
+            </form>
+            <button
+              id="back-to-login"
+              class="w-full text-center text-sm text-gray-400 hover:text-cinegold transition mt-4"
+            >
+              ← Back to sign in
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════
+     PRIMARY NAV
+═══════════════════════════════════ -->
+    <nav
+      class="sticky top-0 z-50 bg-deepBlack/90 backdrop-blur-md border-b border-cinegold/10"
+    >
+      <div class="page-x flex justify-between items-center py-4">
+        <span
+          class="gradient-text font-display text-4xl sm:text-5xl tracking-widest cursor-pointer select-none hover:scale-105 transition-transform duration-300"
+          >MOVIA</span
+        >
+
+        <!-- Logged-out buttons (desktop) -->
+        <div id="nav-auth-area" class="hidden sm:flex gap-3">
+          <button id="nav-login-btn" class="btn-outline px-5 py-2.5 text-sm">
+            Login
+          </button>
+          <button id="nav-signup-btn" class="btn-gold px-5 py-2.5 text-sm">
+            Sign Up
+          </button>
+        </div>
+
+        <!-- Logged-in avatar (desktop) -->
+        <div
+          id="nav-user-area"
+          class="hidden sm:flex items-center gap-3 relative"
+        >
+          <div id="user-avatar" class="user-avatar-btn">
+            <span id="user-initial">U</span>
+          </div>
+          <div id="user-dropdown" class="user-dropdown hidden">
+            <div class="px-3 py-2 border-b border-white/5 mb-1">
+              <p
+                id="user-name-label"
+                class="font-semibold text-sm text-white truncate"
+              ></p>
+              <p
+                id="user-email-label"
+                class="text-xs text-gray-400 truncate"
+              ></p>
+            </div>
+            <button
+              id="logout-btn"
+              class="w-full text-left px-3 py-2 text-sm text-red-400 hover:bg-red-400/10 rounded-lg transition flex items-center gap-2"
+            >
+              <svg
+                class="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
+                />
+              </svg>
+              Sign out
+            </button>
+          </div>
+        </div>
+
+        <!-- Hamburger -->
+        <button
+          id="hamburger-btn"
+          class="sm:hidden flex flex-col gap-1.5 p-2"
+          aria-label="Toggle menu"
+        >
+          <span class="block w-6 h-0.5 bg-cinegold"></span>
+          <span class="block w-6 h-0.5 bg-cinegold"></span>
+          <span class="block w-4 h-0.5 bg-cinegold"></span>
+        </button>
+      </div>
+
+      <!-- Mobile menu -->
+      <div
+        id="mobile-menu"
+        class="sm:hidden flex-col gap-4 bg-darkNavy border-t border-cinegold/10 page-x py-5"
+      >
+        <a
+          href="#home"
+          class="nav-link text-base font-medium hover:text-goldLight transition-colors"
+          >Home</a
+        >
+        <a
+          href="#liveshows"
+          class="nav-link text-base font-medium hover:text-goldLight transition-colors"
+          >Live Shows</a
+        >
+        <a
+          href="#movies"
+          class="nav-link text-base font-medium hover:text-goldLight transition-colors"
+          >Movies</a
+        >
+        <a
+          href="#sports"
+          class="nav-link text-base font-medium hover:text-goldLight transition-colors"
+          >Sports</a
+        >
+        <a
+          href="#school"
+          class="nav-link text-base font-medium hover:text-goldLight transition-colors"
+          >School</a
+        >
+        <a
+          href="#music"
+          class="nav-link text-base font-medium hover:text-goldLight transition-colors"
+          >Music</a
+        >
+        <div class="flex gap-3 pt-3 border-t border-cinegold/10">
+          <button
+            id="mobile-login-btn"
+            class="btn-outline flex-1 py-2.5 text-sm"
+          >
+            Login
+          </button>
+          <button id="mobile-signup-btn" class="btn-gold flex-1 py-2.5 text-sm">
+            Sign Up
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- SECONDARY NAV (desktop) -->
+    <nav
+      class="hidden md:flex bg-darkNavy/80 border-b border-cinegold/10 page-x py-4 gap-6 lg:gap-10 justify-end"
+    >
+      <a
+        href="#home"
+        class="nav-link text-sm lg:text-base font-medium hover:text-goldLight transition-colors"
+        >Home</a
+      >
+      <a
+        href="#liveshows"
+        class="nav-link text-sm lg:text-base font-medium hover:text-goldLight transition-colors"
+        >Live Shows</a
+      >
+      <a
+        href="#movies"
+        class="nav-link text-sm lg:text-base font-medium hover:text-goldLight transition-colors"
+        >Movies</a
+      >
+      <a
+        href="#sports"
+        class="nav-link text-sm lg:text-base font-medium hover:text-goldLight transition-colors"
+        >Sports</a
+      >
+      <a
+        href="#school"
+        class="nav-link text-sm lg:text-base font-medium hover:text-goldLight transition-colors"
+        >School</a
+      >
+      <a
+        href="#music"
+        class="nav-link text-sm lg:text-base font-medium hover:text-goldLight transition-colors"
+        >Music</a
+      >
+    </nav>
+
+    <!-- ═══════════════════════════════════
+     HERO
+═══════════════════════════════════ -->
+    <section
+      id="home"
+      class="relative min-h-screen overflow-hidden flex items-center justify-center"
+    >
+      <div class="absolute inset-0 -z-10">
+        <video
+          autoplay
+          muted
+          loop
+          playsinline
+          id="hero-video"
+          class="w-full h-full object-cover opacity-40"
+        >
+          <source src="" type="video/mp4" />
+        </video>
+        <div
+          class="absolute inset-0 bg-gradient-to-b from-deepBlack/60 via-transparent to-deepBlack"
+        ></div>
+      </div>
+
+      <div
+        class="z-10 text-center page-x w-full max-w-3xl mx-auto py-20 md:py-24 space-y-5 sm:space-y-7 animate-fade-in"
+      >
+        <div class="space-y-1">
+          <h1 class="hero-title gradient-text animate-slide-down">WELCOME</h1>
+          <p
+            class="hero-sub font-light tracking-widest text-goldLight/90 animate-slide-up"
+          >
+            to movia
+          </p>
+        </div>
+        <p
+          class="text-sm sm:text-base md:text-lg text-gray-300 max-w-lg mx-auto font-light afd1"
+        >
+          Your gateway to unlimited entertainment. Stream the latest movies,
+          shows, and live sports.
+        </p>
+        <div
+          class="flex flex-col min-[400px]:flex-row gap-3 justify-center items-center afd2"
+        >
+          <button
+            id="hero-signup-btn"
+            class="btn-gold w-full min-[400px]:w-auto px-7 sm:px-9 py-3.5 text-sm sm:text-base"
+          >
+            Sign Up Now
+          </button>
+          <button
+            id="hero-login-btn"
+            class="btn-outline w-full min-[400px]:w-auto px-7 sm:px-9 py-3.5 text-sm sm:text-base"
+          >
+            Login
+          </button>
+        </div>
+        <div
+          class="max-w-xs sm:max-w-sm md:max-w-md mx-auto afd3 animate-float"
+        >
+          <div
+            class="backdrop-blur-lg bg-darkNavy/40 border border-cinegold/20 rounded-2xl p-5 sm:p-7 shadow-2xl shadow-cinegold/10"
+          >
+            <h3 class="text-base sm:text-lg font-semibold mb-4 text-goldLight">
+              Get Early Access
+            </h3>
+            <div class="space-y-3">
+              <input
+                type="email"
+                placeholder="Enter your email address"
+                class="w-full px-4 py-3 bg-deepBlack/60 border border-cinegold/30 rounded-xl text-white placeholder-gray-500 focus:ring-2 focus:ring-cinegold focus:border-transparent focus:outline-none transition-all text-sm"
+              />
+              <button id="hero-notify-btn" class="btn-gold w-full py-3 text-sm">
+                Notify Me
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="absolute bottom-5 left-1/2 -translate-x-1/2 animate-bounce">
+          <svg
+            class="w-5 h-5 text-cinegold"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M19 14l-7 7m0 0l-7-7m7 7V3"
+            />
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════
+     MOVIE SECTIONS
+═══════════════════════════════════ -->
+    <main
+      id="movies"
+      class="py-8 sm:py-12 space-y-12 sm:space-y-16 lg:space-y-20"
+    >
+      <!-- Macro for each row — repeated cleanly -->
+      <div class="page-x">
+        <div class="flex items-center justify-between mb-4 sm:mb-6">
+          <h2 class="section-title gradient-text">Newest</h2>
+          <button
+            class="text-cinegold hover:text-goldLight transition-colors flex items-center gap-1.5 text-xs sm:text-sm font-semibold"
+          >
+            View All
+            <svg
+              class="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 5l7 7-7 7"
+              />
+            </svg>
+          </button>
+        </div>
+        <div
+          class="flex overflow-x-auto gap-2.5 sm:gap-3 scrollbar-hide pb-2"
+          id="newest-movies"
+        ></div>
+      </div>
+
+      <div class="page-x">
+        <div class="flex items-center justify-between mb-4 sm:mb-6">
+          <h2 class="section-title gradient-text">Action</h2>
+          <button
+            class="text-cinegold hover:text-goldLight transition-colors flex items-center gap-1.5 text-xs sm:text-sm font-semibold"
+          >
+            View All
+            <svg
+              class="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 5l7 7-7 7"
+              />
+            </svg>
+          </button>
+        </div>
+        <div
+          class="flex overflow-x-auto gap-2.5 sm:gap-3 scrollbar-hide pb-2"
+          id="action-movies"
+        ></div>
+      </div>
+
+      <div id="comedy" class="page-x">
+        <div class="flex items-center justify-between mb-4 sm:mb-6">
+          <h2 class="section-title gradient-text">Comedy</h2>
+          <button
+            class="text-cinegold hover:text-goldLight transition-colors flex items-center gap-1.5 text-xs sm:text-sm font-semibold"
+          >
+            View All
+            <svg
+              class="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 5l7 7-7 7"
+              />
+            </svg>
+          </button>
+        </div>
+        <div
+          class="flex overflow-x-auto gap-2.5 sm:gap-3 scrollbar-hide pb-2"
+          id="comedy-movies"
+        ></div>
+      </div>
+
+      <div id="romance" class="page-x">
+        <div class="flex items-center justify-between mb-4 sm:mb-6">
+          <h2 class="section-title gradient-text">Romance</h2>
+          <button
+            class="text-cinegold hover:text-goldLight transition-colors flex items-center gap-1.5 text-xs sm:text-sm font-semibold"
+          >
+            View All
+            <svg
+              class="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 5l7 7-7 7"
+              />
+            </svg>
+          </button>
+        </div>
+        <div
+          class="flex overflow-x-auto gap-2.5 sm:gap-3 scrollbar-hide pb-2"
+          id="romance-movies"
+        ></div>
+      </div>
+
+      <div id="series" class="page-x">
+        <div class="flex items-center justify-between mb-4 sm:mb-6">
+          <h2 class="section-title gradient-text">TV Series</h2>
+          <button
+            class="text-cinegold hover:text-goldLight transition-colors flex items-center gap-1.5 text-xs sm:text-sm font-semibold"
+          >
+            View All
+            <svg
+              class="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 5l7 7-7 7"
+              />
+            </svg>
+          </button>
+        </div>
+        <div
+          class="flex overflow-x-auto gap-2.5 sm:gap-3 scrollbar-hide pb-2"
+          id="series-movies"
+        ></div>
+      </div>
+
+      <div id="sports" class="page-x">
+        <div class="flex items-center justify-between mb-4 sm:mb-6">
+          <h2 class="section-title gradient-text">Sports</h2>
+          <button
+            class="text-cinegold hover:text-goldLight transition-colors flex items-center gap-1.5 text-xs sm:text-sm font-semibold"
+          >
+            View All
+            <svg
+              class="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 5l7 7-7 7"
+              />
+            </svg>
+          </button>
+        </div>
+        <div
+          class="flex overflow-x-auto gap-2.5 sm:gap-3 scrollbar-hide pb-2"
+          id="sports-movies"
+        ></div>
+      </div>
+
+      <div id="liveshows" class="page-x">
+        <div class="flex items-center justify-between mb-4 sm:mb-6">
+          <h2 class="section-title gradient-text">Live Shows</h2>
+          <button
+            class="text-cinegold hover:text-goldLight transition-colors flex items-center gap-1.5 text-xs sm:text-sm font-semibold"
+          >
+            View All
+            <svg
+              class="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 5l7 7-7 7"
+              />
+            </svg>
+          </button>
+        </div>
+        <div
+          class="flex overflow-x-auto gap-2.5 sm:gap-3 scrollbar-hide pb-2"
+          id="liveshows-movies"
+        ></div>
+      </div>
+
+      <div id="school" class="page-x">
+        <div class="flex items-center justify-between mb-4 sm:mb-6">
+          <h2 class="section-title gradient-text">School</h2>
+          <button
+            class="text-cinegold hover:text-goldLight transition-colors flex items-center gap-1.5 text-xs sm:text-sm font-semibold"
+          >
+            View All
+            <svg
+              class="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 5l7 7-7 7"
+              />
+            </svg>
+          </button>
+        </div>
+        <div
+          class="flex overflow-x-auto gap-2.5 sm:gap-3 scrollbar-hide pb-2"
+          id="school-movies"
+        ></div>
+      </div>
+
+      <div id="music" class="page-x">
+        <div class="flex items-center justify-between mb-4 sm:mb-6">
+          <h2 class="section-title gradient-text">Music</h2>
+          <button
+            class="text-cinegold hover:text-goldLight transition-colors flex items-center gap-1.5 text-xs sm:text-sm font-semibold"
+          >
+            View All
+            <svg
+              class="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 5l7 7-7 7"
+              />
+            </svg>
+          </button>
+        </div>
+        <div
+          class="flex overflow-x-auto gap-2.5 sm:gap-3 scrollbar-hide pb-2"
+          id="music-movies"
+        ></div>
+      </div>
+    </main>
+
+    <footer
+      class="border-t border-cinegold/10 mt-8 py-8 page-x text-center text-gray-500 text-xs sm:text-sm"
+    >
+      © 2025 Movia. All rights reserved.
+    </footer>
+
+    <script>
+      const hBtn = document.getElementById("hamburger-btn");
+      const hMenu = document.getElementById("mobile-menu");
+      hBtn.addEventListener("click", () => hMenu.classList.toggle("open"));
+      hMenu
+        .querySelectorAll("a")
+        .forEach((a) =>
+          a.addEventListener("click", () => hMenu.classList.remove("open")),
+        );
+    </script>
+    <script type="module" src="auth.js"></script>
+    <script src="demo.js"></script>
+  </body>
+</html>
